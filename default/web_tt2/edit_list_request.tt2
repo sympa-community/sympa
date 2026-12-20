@@ -3,17 +3,73 @@
 
 <div class="block">
     [% IF !group ~%]
-        <h2>[%|loc%]Edit List Configuration[%END%]
-            <a class="openInNewWindow" target="wws_help"
-               href="[% 'nomenu/help' | url_rel(['admin-editlist.html']) %]">
-                <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
-            </a>
-        </h2>
+        <div class="sympa-section-head">
+            <h2>[%|loc%]Edit List Configuration[%END%]
+                <a class="openInNewWindow" target="wws_help"
+                   href="[% 'nomenu/help' | url_rel(['admin-editlist.html']) %]">
+                    <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
+                </a>
+            </h2>
+            <a href="[% 'admin' | url_rel([list]) %]">[%|loc%]Admin[%END%] &rarr;</a>
+        </div>
 
         <p>
             [%|loc%]Here you can edit your list's configuration parameters.[% END %]
         </p>
+
+        <div class="sympa-tool-grid sympa-config-map">
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'description']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-pen" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]List definition[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'sending']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-paper-plane" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Sending/receiving setup[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'command']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-user-shield" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Privileges[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'archives']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-box-archive" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Archives[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'bounces']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-envelope-circle-check" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Bounces[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'data_source']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-database" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Data sources setup[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'dkim']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-key" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]DKIM/DMARC/ARC[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'editfile' | url_rel([list,'description_templates']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-file-lines" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]List description/homepage[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'editfile' | url_rel([list,'message_templates']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-file-code" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Message templates[%END%]</strong></span>
+            </a>
+            <a class="sympa-tool-card" href="[% 'edit_list_request' | url_rel([list,'other']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-sliders" aria-hidden="true"></i></span>
+                <span><strong>[%|loc%]Miscellaneous[%END%]</strong></span>
+            </a>
+        </div>
     [%~ ELSE ~%]
+        <div class="sympa-config-nav">
+            <a class="sympa-inline-link" href="[% 'edit_list_request' | url_rel([list]) %]">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i> [%|loc%]Edit List Configuration[%END%]
+            </a>
+            <a class="sympa-inline-link" href="[% 'admin' | url_rel([list]) %]">
+                [%|loc%]Admin[%END%] &rarr;
+            </a>
+        </div>
+        [% PROCESS config_sections_nav.tt2 %]
+
         <h2>[%|loc%]Edit List Configuration[%END%]</h2>
 
         [% IF group == 'description' ~%]
@@ -70,34 +126,41 @@
                 [% FOREACH pS = config_schema ~%]
                     [% SET pV = config_values.${pS.name} ~%]
                     <div class="block">
-                        [% PROCESS EditListHeading
-                             ppaths = [pS.name]
-                             pitem  = pS
-                             helem  = 'h4'
-                        ~%]
-
                         [% IF pS.type == 'set' ~%]
-                            <div class="row">
-                                <div id="item.[% pS.name %]" class="small-9 large-10 columns">
-                                    [% PROCESS EditListSet
-                                         ppaths = [pS.name]
-                                         pitem  = pS
-                                         val    = pV
-                                    %]
+                            <div class="sympa-field">
+                                [% PROCESS EditListHeading
+                                     ppaths = [pS.name]
+                                     pitem  = pS
+                                     helem  = 'h4'
+                                ~%]
+                                <div class="row">
+                                    <div id="item.[% pS.name %]" class="small-9 large-10 columns">
+                                        [% PROCESS EditListSet
+                                             ppaths = [pS.name]
+                                             pitem  = pS
+                                             val    = pV
+                                        %]
+                                    </div>
                                 </div>
                             </div>
                         [%~ ELSIF pS.occurrence.match('n$') ~%]
+                            [% PROCESS EditListHeading
+                                 ppaths = [pS.name]
+                                 pitem  = pS
+                                 helem  = 'h4'
+                            ~%]
                             <!-- array -->
                             [% oI = 0 ~%]
 
                             [% FOREACH oV = pV ~%]
                                 [% IF pS.type == 'paragraph' ~%]
-                                    <div class="row">
+                                    <div class="row sympa-array-item">
                                         <div id="item.[% pS.name %].[% oI %]" class="small-9 large-10 columns">
                                             <!-- paragraph -->
                                             [% FOREACH kS = pS.format ~%]
                                                 [% SET kV = oV.${kS.name} ~%]
 
+                                                <div class="sympa-field">
                                                 [% PROCESS EditListHeading
                                                      ppaths = [pS.name,oI,kS.name]
                                                      pitem  = kS
@@ -116,6 +179,7 @@
                                                          val    = kV
                                                     %]
                                                 [%~ END %]
+                                                </div>
                                             [% END %]
                                             <!-- end paragraph -->
                                         </div>
@@ -131,7 +195,7 @@
                                     </div>
                                     <span class="divider"></span>
                                 [%~ ELSE ~%]
-                                    <div class="row">
+                                    <div class="row sympa-array-item">
                                         <div id="item.[% pS.name %].[% oI %]" class="small-9 large-10 columns">
                                             [% PROCESS EditListLeaf
                                                  ppaths = [pS.name,oI]
@@ -157,12 +221,13 @@
                             [%# Additional empty section. ~%]
                             [% IF pS.privilege == 'write' ~%]
                                 [% IF pS.type == 'paragraph' ~%]
-                                    <div class="row">
+                                    <div class="row sympa-array-item">
                                         <div id="item.[% pS.name %].[% oI %]" class="small-9 large-10 columns">
                                             <!-- paragraph -->
                                             [% FOREACH kS = pS.format ~%]
                                                 [% SET kV = kS.default # Default value. ~%]
 
+                                                <div class="sympa-field">
                                                 [% PROCESS EditListHeading
                                                      ppaths = [pS.name,oI,kS.name]
                                                      pitem  = kS
@@ -181,12 +246,13 @@
                                                          val    = kV
                                                     %]
                                                 [%~ END %]
+                                                </div>
                                             [% END %]
                                             <!-- end paragraph -->
                                         </div>
                                     </div>
                                 [%~ ELSE ~%]
-                                    <div class="row">
+                                    <div class="row sympa-array-item">
                                         <div id="item.[% pS.name %].[% oI %]" class="small-9 large-10 columns">
                                             [% PROCESS EditListLeaf
                                                  ppaths = [pS.name,oI]
@@ -200,12 +266,18 @@
                             <!-- end array -->
                         [%~ ELSE ~%]
                             [% IF pS.type == 'paragraph' ~%]
+                                [% PROCESS EditListHeading
+                                     ppaths = [pS.name]
+                                     pitem  = pS
+                                     helem  = 'h4'
+                                ~%]
                                 <div class="row">
                                     <div id="item.[% pS.name %]" class="small-9 large-10 columns">
                                         <!-- paragraph -->
                                         [% FOREACH kS = pS.format ~%]
                                             [% SET kV = pV.${kS.name} ~%]
 
+                                            <div class="sympa-field">
                                             [% PROCESS EditListHeading
                                                  ppaths = [pS.name,kS.name]
                                                  pitem  = kS
@@ -224,27 +296,33 @@
                                                      val    = kV
                                                 %]
                                             [%~ END %]
+                                            </div>
                                         [% END %]
                                         <!-- end paragraph -->
                                     </div>
                                 </div>
                             [%~ ELSIF pS.type == 'leaf' ~%]
-                                <div class="row">
-                                    <div id="item.[% pS.name %]" class="small-9 large-10 columns">
-                                        [% PROCESS EditListLeaf
-                                             ppaths = [pS.name]
-                                             pitem  = pS
-                                             val    = pV
-                                        %]
+                                <div class="sympa-field">
+                                    [% PROCESS EditListHeading
+                                         ppaths = [pS.name]
+                                         pitem  = pS
+                                         helem  = 'h4'
+                                    ~%]
+                                    <div class="row">
+                                        <div id="item.[% pS.name %]" class="small-9 large-10 columns">
+                                            [% PROCESS EditListLeaf
+                                                 ppaths = [pS.name]
+                                                 pitem  = pS
+                                                 val    = pV
+                                            %]
+                                        </div>
                                     </div>
                                 </div>
                             [%~ END %]
                         [% END %]
 
-                        [% IF pS.default_value ~%]
-                            <div class="row">
-                                <div class="columns">[%|loc%]default[%END%]</div>
-                            </div>
+                        [% IF pS.default_value && !is_listmaster ~%]
+                            <div class="sympa-setting-default">[%|loc%]default[%END%]</div>
                         [%~ END %]
                     </div>
                 [% END %]

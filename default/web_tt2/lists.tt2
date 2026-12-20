@@ -1,94 +1,136 @@
 <!-- lists.tt2 -->
-
-[% IF topic ~%]
-    <h3>[% topic | optdesc('listtopic') %]</h3>
-[%~ ELSIF subtitle ~%]
-    <h3>[% subtitle %]</h3>
-[%~ END %]
-
 [% letters = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','others' ] %]
-[% all_letters = [] %]
 
-[% IF action == 'search_list' %]
-    [%~ PROCESS search_list_request.tt2 %]
-    [% IF occurrence ~%]
-        <p>[%|loc(occurrence)%]%1 occurrence(s) found[%END%]</p>
-    [%~ END %]
-[%~ ELSIF action == 'search_user' ~%]
-    <p>[%|loc(email)%]<strong>%1</strong> is subscribed to the following mailing lists[%END%]</p>
+[% IF topic && subtopic ~%]
+    [% view_base_url = 'lists' | url_rel([topic, subtopic]) %]
+[%~ ELSIF topic ~%]
+    [% view_base_url = 'lists' | url_rel([topic]) %]
+[%~ ELSE ~%]
+    [% view_base_url = 'lists' | url_rel %]
 [%~ END %]
 
-[% IF which && which.size %]
-    [% FOREACH letter IN letters %]
-        [% IF orderedlist.$letter.0 %]
-            <article id="[% letter %]" >
-                <h4 class="letter">
-                    [% IF letter == "others" %]
-                        [%|loc%]Others[%END%]
-                    [% ELSE %]
-                        [% letter %]
-                    [% END %]
-                </h4>
-                <ul class="listenum">
-                    [% FOREACH listname IN  orderedlist.$letter %]
-                        <li class="listenum">
-                            <a href="[% 'info' | url_rel([listname]) %]">
-                                [%|obfuscate(conf.spam_protection) %][% listname %]@[% domain %][% END %]
-                                [% IF which.$listname.is_owner || which.$listname.is_editor || which.$listname.is_subscriber ~%]
-                                    <span class="highlighted">(
-                                        [%~ IF which.$listname.is_owner ~%]
-                                            [%|loc%]Owner[%END ~%]
-                                            [% IF which.$listname.is_subscriber %]
-                                                [%|loc%], [%END%]
-                                            [%END ~%]
-                                        [% ELSIF which.$listname.is_editor ~%]
-                                            [%|loc%]Moderator[%END ~%]
-                                            [% IF which.$listname.is_subscriber %]
-                                                [%|loc%], [%END%]
-                                            [%END ~%]
-                                        [% END ~%]
-                                        [% IF which.$listname.is_subscriber %]
-                                            [%|loc%]Subscriber[%END%]
-                                        [%END ~%]
-                                    )</span>
-                                [% END %]
-                            </a>
-                            <p class="listenum" >[% which.$listname.subject %]</p>
-                        </li>
-                    [% END %]
-                </ul>
-                <span class="divider"></span>
-            </article>
-            [% all_letters.push(letter) %]
+<div class="sympa-page-head">
+    <div class="sympa-page-head-text">
+        <h1 class="sympa-page-title">
+            [% IF topic ~%]
+                [% topic | optdesc('listtopic') %]
+            [%~ ELSIF subtitle ~%]
+                [% subtitle %]
+            [%~ ELSE ~%]
+                [%|loc%]Index of Lists[%END%]
+            [%~ END %]
+        </h1>
+        <p class="sympa-page-subtitle">[%|loc%]Search for List(s)[%END%]</p>
+    </div>
+    <div class="sympa-page-actions">
+        <a class="button secondary" href="[% 'lists_categories' | url_rel %]">
+            <i class="fa fa-layer-group" aria-hidden="true"></i> [%|loc%]Browse lists by categories[%END%]
+        </a>
+        [% IF may_create_list %]
+            <a class="button" href="[% 'create_list_request' | url_rel %]">
+                <i class="fa fa-plus" aria-hidden="true"></i> [%|loc%]Request a List[%END%]
+            </a>
         [% END %]
-    [% END %]
+    </div>
+</div>
 
-    <br />
+<div class="sympa-catalogue-toolbar">
+    <form class="sympa-search-form" action="[% path_cgi %]" method="post" role="search">
+        <fieldset>
+            <input type="hidden" name="action" value="search_list" />
+            <label class="show-for-sr" for="filter_list">[%|loc%]Search keywords:[%END%]</label>
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input id="filter_list" type="search" name="filter_list" value="[% filter_list %]"
+                   title="[%|loc%]Enter a list name[%END%]"
+                   placeholder="[%|loc%]Enter a list name[%END%]" />
+            <button class="button" type="submit" name="action_search_list">[%|loc%]Search lists[%END%]</button>
+        </fieldset>
+    </form>
+</div>
 
-    [% IF action == 'which' %]
-        [% IF ! which %]
-            &nbsp;&nbsp;<span class="color_dark">[%|loc(user.email)%]No subscriptions with address <strong>%1</strong>![%END%]</span>
-            <br />
-        [% END %]
-    [% END %]
-[% ELSE %]
-    <p>[%|loc%]No mailing list available.[%END%]</p>
-[% END %]
+<div class="sympa-result-bar">
+    <div class="sympa-result-line">
+        [% IF action == 'search_list' && occurrence ~%]
+            [%|loc(occurrence)%]%1 occurrence(s) found[%END%]
+        [%~ ELSIF action == 'search_user' ~%]
+            [%|loc(email)%]<strong>%1</strong> is subscribed to the following mailing lists[%END%]
+        [%~ END %]
+    </div>
+    [% PROCESS list_view_switch.tt2 %]
+</div>
 
-[% IF all_letters.size %]
-    <script>
-    <!--
-    $(
-        '[% 'a[href="#' _ all_letters.join( '"], a[href="#' ) _ '"]' %]'
-    ).on('click', function(e) {
-        e.stopPropagation();
-        e.preventDefault();
-        id = $(this).attr('href').substr(1);
-        $( '[% '#' _ all_letters.join(', #') %]' ).hide();
-        $('#' + id).show();
-        return false;
-    });
-    //-->
-    </script>
-[% END %]
+[% IF which && which.size ~%]
+    [% IF list_view_mode == 'table' ~%]
+        <div class="sympa-table-wrap">
+            <table class="listOfItems sympa-lists-table">
+                <caption class="show-for-sr">[%|loc%]Index of Lists[%END%]</caption>
+                <thead>
+                    <tr>
+                        <th>[%|loc%]List name[%END%]</th>
+                        <th>[%|loc%]Subject[%END%]</th>
+                        <th>[%|loc%]role[%END%]</th>
+                        <th class="sympa-table-actions">[%|loc%]operations[%END%]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    [% FOREACH letter IN letters ~%]
+                        [% FOREACH listname IN orderedlist.$letter ~%]
+                            [% SET li = which.$listname ~%]
+                            <tr>
+                                <td>
+                                    <a class="sympa-table-title" href="[% 'info' | url_rel([listname]) %]">[% listname %]</a>
+                                    <span class="sympa-table-sub">
+                                        [%|obfuscate(conf.spam_protection) %][% listname %]@[% li.domain || domain %][% END %]
+                                    </span>
+                                </td>
+                                <td>[% li.subject %]</td>
+                                <td>
+                                    [% IF li.is_owner ~%]<span class="sympa-badge sympa-badge--primary">[%|loc%]Owner[%END%]</span>[% END ~%]
+                                    [% IF li.is_editor ~%]<span class="sympa-badge sympa-badge--info">[%|loc%]Moderator[%END%]</span>[% END ~%]
+                                    [% IF li.is_subscriber ~%]<span class="sympa-badge sympa-badge--success">[%|loc%]Subscriber[%END%]</span>[% END ~%]
+                                    [% IF !li.is_owner && !li.is_editor && !li.is_subscriber ~%]<span class="demo-muted">-</span>[% END ~%]
+                                </td>
+                                <td class="sympa-table-actions">
+                                    <a class="button small secondary" href="[% 'info' | url_rel([listname]) %]">[%|loc%]List Home[%END%]</a>
+                                </td>
+                            </tr>
+                        [%~ END ~%]
+                    [%~ END ~%]
+                </tbody>
+            </table>
+        </div>
+    [%~ ELSE ~%]
+        <div class="sympa-list-grid">
+            [% FOREACH letter IN letters ~%]
+                [% FOREACH listname IN orderedlist.$letter ~%]
+                    [% SET li = which.$listname ~%]
+                    <article class="sympa-list-card">
+                        <div class="sympa-list-card-head">
+                            <h3><a href="[% 'info' | url_rel([listname]) %]">[% listname %]</a></h3>
+                            <div class="sympa-list-card-badges">
+                                [% IF li.is_owner ~%]<span class="sympa-badge sympa-badge--primary">[%|loc%]Owner[%END%]</span>[% END ~%]
+                                [% IF li.is_editor ~%]<span class="sympa-badge sympa-badge--info">[%|loc%]Moderator[%END%]</span>[% END ~%]
+                                [% IF li.is_subscriber ~%]<span class="sympa-badge sympa-badge--success">[%|loc%]Subscriber[%END%]</span>[% END ~%]
+                            </div>
+                        </div>
+                        <p class="sympa-list-card-subject">[% li.subject %]</p>
+                        <p class="sympa-list-card-meta">
+                            <span><i class="fa fa-at" aria-hidden="true"></i>
+                                [%|obfuscate(conf.spam_protection) %][% listname %]@[% li.domain || domain %][% END %]
+                            </span>
+                        </p>
+                        <div class="sympa-list-card-actions">
+                            <a class="button small secondary" href="[% 'info' | url_rel([listname]) %]">[%|loc%]List Home[%END%]</a>
+                        </div>
+                    </article>
+                [%~ END ~%]
+            [%~ END ~%]
+        </div>
+    [%~ END ~%]
+[%~ ELSE ~%]
+    <div class="sympa-empty-card">
+        <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
+        <p>[%|loc%]No mailing list available.[%END%]</p>
+    </div>
+[%~ END %]
 <!-- end lists.tt2 -->

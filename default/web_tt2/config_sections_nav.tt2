@@ -1,0 +1,34 @@
+<!-- config_sections_nav.tt2 -->
+<nav class="sympa-config-sections" aria-label="[%|loc%]Edit List Configuration[%END%]">
+    <a href="[% 'edit_list_request' | url_rel([list,'description']) %]"[% IF action == 'edit_list_request' && group == 'description' %] aria-current="page"[% END %]>
+        [%|loc%]List definition[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'sending']) %]"[% IF action == 'edit_list_request' && group == 'sending' %] aria-current="page"[% END %]>
+        [%|loc%]Sending/receiving setup[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'command']) %]"[% IF action == 'edit_list_request' && group == 'command' %] aria-current="page"[% END %]>
+        [%|loc%]Privileges[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'archives']) %]"[% IF action == 'edit_list_request' && group == 'archives' %] aria-current="page"[% END %]>
+        [%|loc%]Archives[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'bounces']) %]"[% IF action == 'edit_list_request' && group == 'bounces' %] aria-current="page"[% END %]>
+        [%|loc%]Bounces[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'data_source']) %]"[% IF action == 'edit_list_request' && group == 'data_source' %] aria-current="page"[% END %]>
+        [%|loc%]Data sources setup[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'dkim']) %]"[% IF action == 'edit_list_request' && group == 'dkim' %] aria-current="page"[% END %]>
+        [%|loc%]DKIM/DMARC/ARC[%END%]
+    </a>
+    <a href="[% 'editfile' | url_rel([list,'description_templates']) %]"[% IF action == 'editfile' && selected_file == 'description_templates' %] aria-current="page"[% END %]>
+        [%|loc%]List description/homepage[%END%]
+    </a>
+    <a href="[% 'editfile' | url_rel([list,'message_templates']) %]"[% IF action == 'editfile' && selected_file == 'message_templates' %] aria-current="page"[% END %]>
+        [%|loc%]Message templates[%END%]
+    </a>
+    <a href="[% 'edit_list_request' | url_rel([list,'other']) %]"[% IF action == 'edit_list_request' && group == 'other' %] aria-current="page"[% END %]>
+        [%|loc%]Miscellaneous[%END%]
+    </a>
+</nav>
+<!-- end config_sections_nav.tt2 -->

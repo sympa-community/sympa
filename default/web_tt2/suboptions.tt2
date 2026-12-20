@@ -1,142 +1,226 @@
 <!-- suboptions.tt2 -->
-<h2>
-    [%|loc%]Your list options[%END%]
-    <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suboptions.html']) %]" target="wws_help">
-        <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
-    </a>
-</h2>
-
-<form action="[% path_cgi %]" method="post">
-    <label for="gecos">[%|loc%]Name:[%END%]</label> <input type="text" name="gecos" id="gecos" value="[% subscriber.gecos %]" size="25" />
-    [% PROCESS edit_attributes.tt2 %]
-
-    <label> [%|loc%]Member since:[%END%] </label>
-    [%|locdt(subscriber.date)%]%d %b %Y[%END%]
-    <label> [%|loc%]Last update:[%END%] </label>
-    [%|locdt(subscriber.update_date)%]%d %b %Y[%END%]
-    <label for="reception"> [%|loc%]Reception mode:[%END%] </label>
-    <div>
-        <select name="reception" id="reception">
-            [% FOREACH r = reception ~%]
-                <option value="[% r.key %]"
-                        [%~ IF r.value.selected %] selected="selected"[% END %]>
-                    [%~ r.key | optdesc('reception') ~%]
-                </option>
-            [% END %]
-        </select>
-        <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suboptions.html']) %]" target="wws_help">
-            <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
-        </a>
-    </div>
-
-    <br /><br />
-
-    [%IF available_topics %]
-        [%|loc%]Topic subscription:[%END%]
-        [%IF possible_topic %]
-            <blockquote>
-                [% FOREACH t = available_topics %]
-                    [%IF topic_checked.${t.name} %]
-                        <input type="checkbox" name="topic_[%t.name%]" value="1" checked="1"> [% t.title %] </input>
-                    [%ELSE%]
-                        <input type="checkbox" name="topic_[%t.name%]" value="1"> [% t.title %] </input>
-                    [%END%]
-                    <br />
-                [% END %]
-                [%IF topic_checked.other %]
-                    <input type="checkbox" name="topic_other" value="1"  checked="1"/> [%|loc%]Other (messages not tagged) [%END%]
-                [%ELSE%]
-                    <input type="checkbox" name="topic_other" value="1" /> [%|loc%]Other (messages not tagged) [%END%]
-                [%END%]
-                <br />
-            </blockquote>
-            [%IF sub_user_topic %]
-                <br />
-                <input type="checkbox" name="no_topic" value="1"> [%|loc%]Disable topics subscription[%END%]</input>
-                <br />
-            [%END%]
-        [%ELSE%]
-            <blockquote>
-                <i>[%|loc%]Only possible for direct reception modes.[%END%]</i>
-            </blockquote>
-        [%END%]
-    [%END%]
-
-    <label for="visibility"> [%|loc%]Visibility:[%END%] </label>
-    <div>
-        <select id="visibility" name="visibility">
-            [% FOREACH r = visibility ~%]
-                <option value="[% r.key %]"
-                        [%~ IF r.value.selected %] selected="selected"[% END %]>
-                    [%~ r.key | optdesc('visibility') ~%]
-                </option>
-            [% END %]
-        </select>
-    </div>
-
-    <input type="hidden" name="list" value="[% list %]" />
-    <input type="hidden" name="previous_action" value="[% action %]" />
-    <input class="MainMenuLinks" type="submit" name="action_set" value="[%|loc%]Apply modifications[%END%]" />
-
-</form>
-
-<form action="[%path_cgi%]" method="POST">
-    [% IF subscriber.suspend %]
-        <h3>
-            [%|loc%]Restore subscription[%END%]
-            <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suspend.html']) %]" target="wws_help">
-                <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
-            </a>
-        </h3>
-        <p>[%|loc%]Your subscription is suspended.[%END%]</p>
-
-        <label>[%|loc%]From:[%END%] </label>
-        [%|locdt(subscriber.startdate)%]%d %b %Y[%END%]
-
-        <label>[%|loc%]To:[%END%] </label>
-        [% IF subscriber.enddate %]
-            [%|locdt(subscriber.enddate)%]%d %b %Y[%END%]
-        [% ELSE %]
-            [%|loc%]Indefinite end date[% END %]
-        [% END %]
-
-        <input type="hidden" name="listname" value="[% list %]" />
-        <input type="hidden" name="action" value="suspend_request_action" />
-        <input type="hidden" name="list" value="[% list %]" />
-        <input type="hidden" name="previous_action" value="[% action %]" />
-        <input class="MainMenuLinks" type="submit" name="sub_action_suspendstop" value="[%|loc%]Resume my subscription[%END%]" />
-    [% ELSE %]
-        <h3>
-            [%|loc%]Suspend subscription[%END%]
-            <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suspend.html']) %]" target="wws_help">
-                <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
-            </a>
-        </h3>
-        <p>
-            [%|loc%]You can suspend your membership by using the button below. The suspend option prevents delivery of emails, this can be useful if you are out of the office for some time.[%END%]
-        </p>
-
+<div class="sympa-suboptions-page">
+    <div class="sympa-section-head sympa-suboptions-head">
         <div>
-            <label for="date_deb">[%|loc%]From:[%END%] </label>
-            <input type="date" id="date_deb" name="date_deb"
-             style="display: inline-block; max-width: 40%"
-             value="[% d_day %]"
-             placeholder="[%|loc%]yyyy-mm-dd[%END%]" />
-            <label for="date_fin">[%|loc%]To:[%END%] </label>
-            <input type="date" id="date_fin" name="date_fin"
-             style="display: inline-block; max-width: 40%"
-             placeholder="[%|loc%]yyyy-mm-dd[%END%]" />
-            <input type="checkbox" name="indefinite" />
-            [%|loc%]Suspend my membership indefinitely[%END%]
+            <h2 id="suboptions-title">
+                <i class="fa fa-sliders" aria-hidden="true"></i>
+                [%|loc%]Your list options[%END%]
+            </h2>
+            <p class="sympa-section-subtitle">
+                [%|loc%]Manage how you receive messages from this list and who can see your subscription.[%END%]
+            </p>
+        </div>
+        <div class="sympa-suboptions-head-actions">
+            <a class="openInNewWindow button secondary small"
+               href="[% 'nomenu/help' | url_rel(['user-suboptions.html']) %]"
+               target="wws_help"
+               aria-label="[%|loc%]Help[%END%]">
+                <i class="fa fa-circle-question" aria-hidden="true"></i>
+                [%|loc%]Help[%END%]
+            </a>
+        </div>
+    </div>
+
+    <div class="sympa-membership-layout">
+        <div class="sympa-membership-main">
+            <section class="sympa-section sympa-suboptions-card">
+                <form class="sympa-suboptions-form" action="[% path_cgi %]" method="post">
+                    <fieldset>
+                        <div class="sympa-field">
+                            <label for="gecos">[%|loc%]Name:[%END%]</label>
+                            <input type="text" name="gecos" id="gecos" value="[% subscriber.gecos %]" size="25" />
+                        </div>
+                        [% PROCESS edit_attributes.tt2 %]
+
+                        <div class="sympa-field sympa-suboptions-reception">
+                            <div class="sympa-suboptions-label-row">
+                                <label for="reception">[%|loc%]Reception mode:[%END%]</label>
+                                <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suboptions.html']) %]" target="wws_help" aria-label="[%|loc%]Help[%END%]">
+                                    <i class="fa fa-circle-question" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                            <select name="reception" id="reception">
+                                [% FOREACH r = reception ~%]
+                                    <option value="[% r.key %]"
+                                            [%~ IF r.value.selected %] selected="selected"[% END %]>
+                                        [%~ r.key | optdesc('reception') ~%]
+                                    </option>
+                                [% END %]
+                            </select>
+                        </div>
+
+                        [% IF available_topics %]
+                            <fieldset class="sympa-field-group sympa-suboptions-topics">
+                                <legend>[%|loc%]Topic subscription:[%END%]</legend>
+                                [% IF possible_topic %]
+                                    <div class="sympa-check-chips">
+                                        [% FOREACH t = available_topics %]
+                                            <label class="sympa-check-chip" for="topic_[% t.name %]">
+                                                <input type="checkbox" id="topic_[% t.name %]" name="topic_[% t.name %]" value="1"
+                                                       [%~ IF topic_checked.${t.name} %] checked="checked"[% END %] />
+                                                <span>[% t.title %]</span>
+                                            </label>
+                                        [% END %]
+                                        <label class="sympa-check-chip" for="topic_other">
+                                            <input type="checkbox" id="topic_other" name="topic_other" value="1"
+                                                   [%~ IF topic_checked.other %] checked="checked"[% END %] />
+                                            <span>[%|loc%]Other (messages not tagged) [%END%]</span>
+                                        </label>
+                                    </div>
+                                    [% IF sub_user_topic %]
+                                        <div class="sympa-inline-check">
+                                            <input type="checkbox" id="no_topic" name="no_topic" value="1" />
+                                            <label for="no_topic">[%|loc%]Disable topics subscription[%END%]</label>
+                                        </div>
+                                    [% END %]
+                                [% ELSE %]
+                                    <p class="sympa-form-hint">
+                                        <i>[%|loc%]Only possible for direct reception modes.[%END%]</i>
+                                    </p>
+                                [% END %]
+                            </fieldset>
+                        [% END %]
+
+                        <fieldset class="sympa-field-group sympa-suboptions-visibility">
+                            <legend>[%|loc%]Visibility:[%END%]</legend>
+                            <div class="sympa-radio-cards">
+                                [% FOREACH v = visibility ~%]
+                                    <label class="sympa-radio-card" for="visibility_[% v.key %]">
+                                        <input type="radio" id="visibility_[% v.key %]" name="visibility" value="[% v.key %]"
+                                               [%~ IF v.value.selected %] checked="checked"[% END %] />
+                                        <span><strong>[% v.key | optdesc('visibility') %]</strong></span>
+                                    </label>
+                                [% END %]
+                            </div>
+                        </fieldset>
+
+                        <input type="hidden" name="list" value="[% list %]" />
+                        <input type="hidden" name="previous_action" value="[% action %]" />
+                        <div class="sympa-form-actions">
+                            <input class="MainMenuLinks button" type="submit" name="action_set" value="[%|loc%]Apply modifications[%END%]" />
+                        </div>
+                    </fieldset>
+                </form>
+            </section>
+
+            [% IF subscriber.suspend %]
+                <section class="sympa-section sympa-suboptions-card sympa-suboptions-suspend" aria-labelledby="suboptions-restore-title">
+                    <h2 id="suboptions-restore-title">
+                        <i class="fa fa-play" aria-hidden="true"></i>
+                        [%|loc%]Restore subscription[%END%]
+                        <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suspend.html']) %]" target="wws_help" aria-label="[%|loc%]Help[%END%]">
+                            <i class="fa fa-circle-question" aria-hidden="true"></i>
+                        </a>
+                    </h2>
+                    <p>[%|loc%]Your subscription is suspended.[%END%]</p>
+                    <dl class="sympa-dl">
+                        <dt>[%|loc%]From:[%END%]</dt>
+                        <dd>[%|locdt(subscriber.startdate)%]%d %b %Y[%END%]</dd>
+                        <dt>[%|loc%]To:[%END%]</dt>
+                        <dd>
+                            [% IF subscriber.enddate %]
+                                [%|locdt(subscriber.enddate)%]%d %b %Y[%END%]
+                            [% ELSE %]
+                                [%|loc%]Indefinite end date[% END %]
+                            [% END %]
+                        </dd>
+                    </dl>
+                    <form action="[% path_cgi %]" method="post">
+                        <fieldset>
+                            <input type="hidden" name="listname" value="[% list %]" />
+                            <input type="hidden" name="action" value="suspend_request_action" />
+                            <input type="hidden" name="list" value="[% list %]" />
+                            <input type="hidden" name="previous_action" value="[% action %]" />
+                            <div class="sympa-form-actions">
+                                <input class="MainMenuLinks button" type="submit" name="sub_action_suspendstop" value="[%|loc%]Resume my subscription[%END%]" />
+                            </div>
+                        </fieldset>
+                    </form>
+                </section>
+            [% ELSE %]
+                <section class="sympa-section sympa-suboptions-card sympa-suboptions-suspend" aria-labelledby="suboptions-suspend-title">
+                    <h2 id="suboptions-suspend-title">
+                        <i class="fa fa-pause" aria-hidden="true"></i>
+                        [%|loc%]Suspend subscription[%END%]
+                        <a class="openInNewWindow" href="[% 'nomenu/help' | url_rel(['user-suspend.html']) %]" target="wws_help" aria-label="[%|loc%]Help[%END%]">
+                            <i class="fa fa-circle-question" aria-hidden="true"></i>
+                        </a>
+                    </h2>
+                    <p>[%|loc%]You can suspend your membership by using the button below. The suspend option prevents delivery of emails, this can be useful if you are out of the office for some time.[%END%]</p>
+                    <form action="[% path_cgi %]" method="post">
+                        <fieldset>
+                            <div class="sympa-suboptions-dates">
+                                <div class="sympa-field">
+                                    <label for="date_deb">[%|loc%]From:[%END%]</label>
+                                    <input type="date" id="date_deb" name="date_deb"
+                                           value="[% d_day %]"
+                                           placeholder="[%|loc%]yyyy-mm-dd[%END%]" />
+                                </div>
+                                <div class="sympa-field">
+                                    <label for="date_fin">[%|loc%]To:[%END%]</label>
+                                    <input type="date" id="date_fin" name="date_fin"
+                                           placeholder="[%|loc%]yyyy-mm-dd[%END%]" />
+                                </div>
+                            </div>
+                            <div class="sympa-inline-check">
+                                <input type="checkbox" name="indefinite" id="indefinite" />
+                                <label for="indefinite">[%|loc%]Suspend my membership indefinitely[%END%]</label>
+                            </div>
+                            <input type="hidden" name="listname" value="[% list %]" />
+                            <input type="hidden" name="action" value="suspend_request_action"/>
+                            <input type="hidden" name="list" value="[% list %]" />
+                            <input type="hidden" name="previous_action" value="[% action %]" />
+                            <div class="sympa-form-actions">
+                                <input class="MainMenuLinks button secondary" type="submit" name="sub_action_suspendsave" value="[%|loc%]Suspend my subscriptions[%END%]" />
+                            </div>
+                        </fieldset>
+                    </form>
+                </section>
+            [% END %]
+
+            [% PROCESS picture_upload.tt2 %]
         </div>
 
-        <input type="hidden" name="listname" value="[% list %]" />
-        <input type="hidden" name="action" value="suspend_request_action"/>
-        <input type="hidden" name="list" value="[% list %]" />
-        <input type="hidden" name="previous_action" value="[% action %]" />
-        <input class="MainMenuLinks" type="submit" name="sub_action_suspendsave" value="[%|loc%]Suspend my subscriptions[%END%]" />
-    [% END %]
-</form>
+        <aside class="sympa-membership-side sympa-suboptions-side" aria-label="[%|loc%]Subscription[%END%]">
+            <section class="sympa-side-card sympa-suboptions-summary" aria-labelledby="suboptions-subscription-title">
+                <h2 id="suboptions-subscription-title">
+                    <i class="fa fa-id-card" aria-hidden="true"></i>
+                    [%|loc%]Subscription[%END%]
+                </h2>
+                <dl class="sympa-dl">
+                    <dt>[%|loc%]Name:[%END%]</dt>
+                    <dd>[% subscriber.gecos || user.gecos || user.email %]</dd>
+                    <dt>[%|loc%]Email:[%END%]</dt>
+                    <dd>[% user.email %]</dd>
+                    <dt>[%|loc%]Member since:[%END%]</dt>
+                    <dd>[%|locdt(subscriber.date)%]%d %b %Y[%END%]</dd>
+                    <dt>[%|loc%]Last update:[%END%]</dt>
+                    <dd>[%|locdt(subscriber.update_date)%]%d %b %Y[%END%]</dd>
+                    <dt>[%|loc%]Status[%END%]</dt>
+                    <dd>
+                        [% IF subscriber.suspend %]
+                            <span class="sympa-badge sympa-badge--warning">[%|loc%]Suspended[%END%]</span>
+                        [% ELSE %]
+                            <span class="sympa-badge sympa-badge--success">[%|loc%]Active[%END%]</span>
+                        [% END %]
+                    </dd>
+                </dl>
+            </section>
 
-[% PROCESS picture_upload.tt2 %]
+            [% IF may_signoff %]
+                <section class="sympa-side-card sympa-danger-card sympa-suboptions-unsubscribe" aria-labelledby="suboptions-unsubscribe-title">
+                    <h2 id="suboptions-unsubscribe-title">
+                        <i class="fa fa-user-minus" aria-hidden="true"></i>
+                        [%|loc%]Unsubscribe[%END%]
+                    </h2>
+                    <p>[%|loc%]You will no longer receive messages from this list.[%END%]</p>
+                    <a class="button alert" href="[% 'signoff' | url_rel([list]) %]">
+                        <i class="fa fa-user-minus" aria-hidden="true"></i>
+                        [%|loc%]Unsubscribe[%END%]
+                    </a>
+                </section>
+            [% END %]
+        </aside>
+    </div>
+</div>
 <!-- end suboptions.tt2 -->

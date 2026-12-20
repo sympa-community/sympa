@@ -1,167 +1,157 @@
-<!-- info.tt2 -->
-[% IF homepage_content ~%]
-    <article class="doc">
-        [% homepage_content %]
-    </article>
-[%~ ELSE ~%]
-    <p>
-        <b>[%|loc%]Description:[%END%]</b>
-        [% info_content %]
-        [% IF is_owner %]
-            <a href="[% 'editfile' | url_rel([list,'info']) %]">
-                <i class="fas fa-pen-square fa-lg" title="[%|loc%](Edit)[%END%]"></i>
-            </a>
-        [% END %]
-    </p>
-
-    [% IF is_owner || is_editor %]
-        <hr />
-        <h3>[%|loc%]Administrative Options[%END%]</h3>
-        [% IF is_editor %]
-            [% IF mod_message && (mod_message > 0) %]
-                <p class="small-8 small-centered columns alert-box info text-center">
-                    [%|loc(mod_message)%]There are %1 message(s) awaiting moderation.[%END%]
-                    <a href="[% 'modindex' | url_rel([list]) %]">[%|loc%](Review)[%END%]</a>
-                </p>
-            [% END %]
-            [% IF mod_total_shared && (mod_total_shared > 0) %]
-                <p class="small-8 small-centered columns alert-box info text-center">
-                    [%|loc(mod_total_shared)%]There are %1 shared document(s) awaiting moderation.[%END%]
-                    <a href="[% 'docindex' | url_rel([list]) %]">[%|loc%](Review)[%END%]</a>
-                </p>
-            [% END %]
-        [% END %]
-
-        [% IF is_owner %]
-            [% IF mod_subscription && (mod_subscription > 0) %]
-                <p class="small-8 small-centered columns alert-box info text-center">
-                    [%|loc(mod_subscription)%]There are %1 subscription(s) awaiting moderation.[%END%]
-                    <a href="[% 'subindex' | url_rel([list]) %]">[%|loc%](Review)[%END%]</a>
-                </p>
-            [% END %]
-            [% IF mod_signoff && (mod_signoff > 0) %]
-                <p class="small-8 small-centered columns alert-box info text-center">
-                    [%|loc(mod_signoff)%]There are %1 unsubscription(s) awaiting moderation.[%END%]
-                    <a href="[% 'sigindex' | url_rel([list]) %]">[%|loc%](Review)[%END%]</a>
-                </p>
-            [% END %]
-
-            <div class="item_list">
+<!-- info.tt2 — vue d'ensemble de la liste -->
+<div class="sympa-overview-grid">
+    <div class="sympa-overview-main">
+        <section class="sympa-section">
+            <h2>[%|loc%]Description:[%END%]</h2>
+            [% IF homepage_content ~%]
+                <article class="doc sympa-list-homepage">[% homepage_content %]</article>
+            [%~ ELSE ~%]
+                <div class="sympa-list-description">[% info_content %]</div>
+            [%~ END %]
+            [% IF is_owner ~%]
                 <p>
-                    [%|loc%]Common administrative options are linked below; full administrative options are available by selecting Admin beneath List Options in the Left Navigation menu.[%END%]
+                    <a class="sympa-inline-link" href="[% 'editfile' | url_rel([list,'info']) %]">
+                        <i class="fa fa-pen" aria-hidden="true"></i> [%|loc%](Edit)[%END%]
+                    </a>
                 </p>
-                <div class="item">
-                    <div class="item_content">
-                        <a class="item_title" href="[% 'review' | url_rel([list]) %]">
-                            <i class="fa fa-users fa-3x pull-left fa-border"></i>
-                            [%|loc%]View or Manage Subscribers[%END%]
-                        </a>
-                        <ul class="fa-ul">
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'review' | url_rel([list]) %]">
-                                    [%|loc%]View the list of subscribers[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'subindex' | url_rel([list]) %]">
-                                    [%|loc%]Review subscription requests[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'sigindex' | url_rel([list]) %]">
-                                    [%|loc%]Review unsubscription requests[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'review' | url_rel([list]) %]">
-                                    [%|loc%]Add/delete subscribers[%END%]
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+            [% END ~%]
+        </section>
 
-                <div class="item">
-                    <div class="item_content">
-                        <a class="item_title" href="[% 'admin' | url_rel([list]) %]">
-                            <i class="fa fa-wrench fa-3x pull-left fa-border"></i>
-                            [%|loc%]List Configuration[%END%]
+        [% IF is_priv ~%]
+            <section class="sympa-section">
+                <div class="sympa-request-tiles">
+                    [% IF is_owner ~%]
+                        <a class="sympa-request-tile sympa-request-tile--members" href="[% 'review' | url_rel([list]) %]">
+                            <span class="sympa-request-tile-icon"><i class="fa fa-users" aria-hidden="true"></i></span>
+                            <span class="sympa-request-tile-count">[% total || 0 %]</span>
+                            <span class="sympa-request-tile-label">[%|loc%]View or Manage Subscribers[%END%]</span>
                         </a>
-                        <ul class="fa-ul">
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'review' | url_rel([list,'owner']) %]">
-                                    [%|loc%]Modify owners or moderators (editors)[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'edit_list_request' | url_rel([list,'description']) %]">
-                                    [%|loc%]Modify list subject and visibility[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'edit_list_request' | url_rel([list,'sending']) %]">
-                                    [%|loc%]Change who can post to this list[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'edit_list_request' | url_rel([list,'command']) %]">
-                                    [%|loc%]Change who can (un)subscribe and view list information[%END%]
-                                </a>
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                <a href="[% 'admin' | url_rel([list]) %]">[%|loc%]Close this list[%END%]</a>
-                            </li>
-                        </ul>
-                    </div>
+                        <a class="sympa-request-tile sympa-request-tile--subscribe" href="[% 'subindex' | url_rel([list]) %]">
+                            <span class="sympa-request-tile-icon"><i class="fa fa-user-plus" aria-hidden="true"></i></span>
+                            <span class="sympa-request-tile-count">[% mod_subscription || 0 %]</span>
+                            <span class="sympa-request-tile-label">[%|loc%]Pending subscriptions[%END%]</span>
+                        </a>
+                        <a class="sympa-request-tile sympa-request-tile--unsubscribe" href="[% 'sigindex' | url_rel([list]) %]">
+                            <span class="sympa-request-tile-icon"><i class="fa fa-user-minus" aria-hidden="true"></i></span>
+                            <span class="sympa-request-tile-count">[% mod_signoff || 0 %]</span>
+                            <span class="sympa-request-tile-label">[%|loc%]Pending unsubscriptions[%END%]</span>
+                        </a>
+                    [% END ~%]
+                    <a class="sympa-request-tile sympa-request-tile--moderate" href="[% 'modindex' | url_rel([list]) %]">
+                        <span class="sympa-request-tile-icon"><i class="fa fa-envelope-open-text" aria-hidden="true"></i></span>
+                        <span class="sympa-request-tile-count">[% mod_message || 0 %]</span>
+                        <span class="sympa-request-tile-label">[%|loc%]Messages to moderate[%END%]</span>
+                    </a>
+                    [% IF conf.use_blocklist != 'none' ~%]
+                        <a class="sympa-request-tile sympa-request-tile--blocklist" href="[% 'blocklist' | url_rel([list]) %]">
+                            <span class="sympa-request-tile-icon"><i class="fa fa-ban" aria-hidden="true"></i></span>
+                            <span class="sympa-request-tile-count">[% blocklist_count || 0 %]</span>
+                            <span class="sympa-request-tile-label">[%|loc%]Blocklist[%END%]</span>
+                        </a>
+                    [% END ~%]
+                    <a class="sympa-request-tile sympa-request-tile--errors" href="[% 'reviewbouncing' | url_rel([list]) %]">
+                        <span class="sympa-request-tile-icon"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></span>
+                        <span class="sympa-request-tile-count">[% bounce_rate || 0 %]%</span>
+                        <span class="sympa-request-tile-label">[%|loc%]Error rate[%END%]</span>
+                    </a>
                 </div>
+            </section>
+        [% END ~%]
 
-                <div class="item">
-                    <div class="item_content">
-                        <a class="item_title" href="[% 'arc' | url_rel([list]) %]">
-                            <i class="fa fa-archive fa-3x pull-left fa-border"></i>
-                            [%|loc%]List Archives[%END%]
-                        </a>
-                        <ul class="fa-ul">
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i><a href="[% 'edit_list_request' | url_rel([list,'archives']) %]">[%|loc%]Change settings for who can view archives[%END%]</a>
-                            </li>
-                            [% IF arc_access %]
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i><a href="[% 'arc_manage' | url_rel([list]) %]">[%|loc%]Download archives[%END%]</a>
-                            </li>
-                            [% END %]
-                        </ul>
-                    </div>
+        [% IF is_editor && ((mod_message && mod_message > 0) || (is_shared_allowed && shared == 'exist' && mod_total_shared && mod_total_shared > 0)) ~%]
+            <section class="sympa-section">
+                <div class="sympa-section-head">
+                    <h2>[%|loc%]Administrative Options[%END%]</h2>
                 </div>
-                <div class="item">
-                    <div class="item_content">
-                        <a class="item_title" href="[% 'edit_list_request' | url_rel([list,'data_source']) %]">
-                            <i class="fa fa-database fa-3x pull-left fa-border"></i>
-                            [%|loc%]Data Sources Configuration[%END%]
+                <div class="sympa-task-grid">
+                    [% IF is_editor && mod_message && mod_message > 0 ~%]
+                        <a class="sympa-task-card" href="[% 'modindex' | url_rel([list]) %]">
+                            <span class="sympa-task-icon"><i class="fa fa-shield-halved" aria-hidden="true"></i></span>
+                            <span class="sympa-task-body">
+                                <strong>[%|loc(mod_message)%]There are %1 message(s) awaiting moderation.[%END%]</strong>
+                            </span>
                         </a>
-                        <ul class="fa-ul">
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                [%|loc%]Configure data sources (SQL, LDAP, text file) for list membership[%END%]
-                            </li>
-                            <li>
-                                <i class="fa-li fa fa-arrow-right"></i>
-                                [%|loc%]Include (nest) Sympa lists[%END%]
-                            </li>
-                        </ul>
-                    </div>
+                    [% END ~%]
+                    [% IF is_editor && is_shared_allowed && shared == 'exist' && mod_total_shared && mod_total_shared > 0 ~%]
+                        <a class="sympa-task-card" href="[% 'docindex' | url_rel([list]) %]">
+                            <span class="sympa-task-icon"><i class="fa fa-folder-open" aria-hidden="true"></i></span>
+                            <span class="sympa-task-body">
+                                <strong>[%|loc(mod_total_shared)%]There are %1 shared document(s) awaiting moderation.[%END%]</strong>
+                            </span>
+                        </a>
+                    [% END ~%]
                 </div>
+            </section>
+        [% END ~%]
+    </div>
+
+    <aside class="sympa-overview-side">
+        <section class="sympa-side-card">
+            <h2>[%|loc%]Information[%END%]</h2>
+            <dl class="sympa-dl">
+                <dt>[%|loc%]Subject:[%END%]</dt><dd>[% list_title %]</dd>
+                <dt>[%|loc%]Subscribers:[%END%]</dt><dd>[% total %]</dd>
+                <dt>[%|loc%]Owners:[%END%]</dt>
+                <dd>
+                    [% SET concealed = 0 ~%]
+                    [% FOREACH o = owner ~%]
+                        [% IF o.value.visibility != 'conceal' ~%]
+                            [% IF o.value.gecos ~%][% o.value.gecos %][% ELSE ~%][% o.value.local %][% END ~%]
+                            [% IF ! loop.last || concealed ~%][%|loc%], [%END%][% END ~%]
+                        [% ELSE ~%]
+                            [% SET concealed = concealed + 1 %]
+                        [% END ~%]
+                    [% END ~%]
+                    [% IF concealed ~%][%|loc(concealed)%](%1 owners)[%END%][% END ~%]
+                </dd>
+                <dt>[%|loc%]Moderators:[%END%]</dt>
+                <dd>
+                    [% IF editor ~%]
+                        [% SET concealed = 0 ~%]
+                        [% FOREACH e = editor ~%]
+                            [% IF e.value.visibility != 'conceal' ~%]
+                                [% IF e.value.gecos ~%][% e.value.gecos %][% ELSE ~%][% e.value.local %][% END ~%]
+                                [% IF ! loop.last || concealed ~%][%|loc%], [%END%][% END ~%]
+                            [% ELSE ~%]
+                                [% SET concealed = concealed + 1 %]
+                            [% END ~%]
+                        [% END ~%]
+                        [% IF concealed ~%][%|loc(concealed)%](%1 moderators)[%END%][% END ~%]
+                    [% ELSE ~%]
+                        [%|loc%](same as owners)[%END%]
+                    [% END ~%]
+                </dd>
+            </dl>
+        </section>
+
+        <section class="sympa-side-card">
+            <h2>[%|loc%]List Options[%END%]</h2>
+            <div class="sympa-quick-links">
+                [% IF is_archived && ((user.email && arc_access) || (!user.email && arc_public_access)) ~%]
+                    <a href="[% 'arc' | url_rel([list]) %]"><i class="fa fa-box-archive" aria-hidden="true"></i> [%|loc%]Archive[%END%]</a>
+                [% END ~%]
+                [% IF is_shared_allowed && shared == 'exist' && may_d_read ~%]
+                    <a href="[% 'd_read' | url_rel([list,'']) %]"><i class="fa fa-folder-open" aria-hidden="true"></i> [%|loc%]Shared documents[%END%]</a>
+                [% END ~%]
+                [% IF user.email && may_post && list_status != 'closed' && list_status != 'family_closed' ~%]
+                    <a href="[% 'compose_mail' | url_rel([list]) %]"><i class="fa fa-pen" aria-hidden="true"></i> [%|loc%]Post[%END%]</a>
+                [% END ~%]
+                [% IF is_subscriber && may_suboptions ~%]
+                    <a href="[% 'suboptions' | url_rel([list]) %]"><i class="fa fa-sliders" aria-hidden="true"></i> [%|loc%]Subscriber Options[%END%]</a>
+                [% END ~%]
+                [% IF is_subscriber && may_signoff ~%]
+                    <a href="[% 'signoff' | url_rel([list]) %]"><i class="fa fa-user-minus" aria-hidden="true"></i> [%|loc%]Unsubscribe[%END%]</a>
+                [% END ~%]
+                [% IF !user.email && may_subscribe ~%]
+                    <a href="[% 'subscribe' | url_rel([list]) %]"><i class="fa fa-user-plus" aria-hidden="true"></i> [%|loc%]Subscribe[%END%]</a>
+                [% END ~%]
+                [% | obfuscate(listconf.spam_protection) ~%]
+                    [% | mailto("${list}-request@${domain}") ~%]
+                        <i class="fa fa-envelope" aria-hidden="true"></i> [%|loc%]Contact owners[%END%]
+                    [%~ END %]
+                [%~ END %]
             </div>
-        [% END %]
-    [% END %]
-[%~ END %]
+        </section>
+    </aside>
+</div>
 <!-- end info.tt2 -->

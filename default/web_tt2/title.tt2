@@ -1,5 +1,197 @@
-<!-- title.tt2 -->
-<h1 style="padding-top: 10px;">
-    [%~ title | obfuscate(listconf.spam_protection) ~%]
-</h1>
+<!-- title.tt2 — espace de liste : identité, actions principales, onglets -->
+[% SET st = list_status || listconf.status || 'open' ~%]
+[% SET archive_empty = 0 ~%]
+[% FOREACH u_err = user_errors ~%]
+    [% IF u_err.msg == 'empty_archives' ~%][% SET archive_empty = 1 ~%][% END ~%]
+[% END ~%]
+[% SET can_arc = is_archived && ((user.email && arc_access) || (!user.email && arc_public_access)) ~%]
+[% SET is_arch_tab = action == 'arc' || action == 'arcsearch_form' || action == 'arcsearch' || action == 'msg' || action == 'remove_arc' || archive_empty ~%]
+[% SET is_docs_tab = action == 'd_read' || action == 'd_edit' || action == 'd_editfile' || action == 'd_properties' || action == 'd_control' || action == 'd_install_shared' || action == 'd_reject_shared' || action == 'd_upload' ~%]
+[% SET is_sub_tab = action == 'suboptions' || action == 'signoff' || action == 'suspend' ~%]
+[% SET is_admin_users_page = action == 'review' && (page == 'owner' || page == 'editor') ~%]
+[% SET is_members_tab = (action == 'review' && !is_admin_users_page) || action == 'editsubscriber' || action == 'show_exclude' ~%]
+[% SET is_mod_tab = action == 'modindex' || action == 'viewmod' || action == 'docindex' ~%]
+[% SET is_subscriptions_tab = action == 'subindex' ~%]
+[% SET is_unsubscriptions_tab = action == 'sigindex' ~%]
+[% SET is_blocklist_tab = action == 'blocklist' ~%]
+[% SET is_mod_group_active = is_subscriptions_tab || is_unsubscriptions_tab || is_mod_tab || is_blocklist_tab ~%]
+[% SET mod_group_count = (mod_subscription || 0) + (mod_signoff || 0) + (mod_message || 0) + (blocklist_count || 0) ~%]
+[% SET is_settings_tab = action == 'edit_list_request' || action == 'editfile' || action == 'admin' || action == 'rename_list_request' || action == 'arc_manage' || action == 'reviewbouncing' || action == 'viewbounce' || action == 'viewlogs' || action == 'stats' || is_admin_users_page ~%]
+
+<header class="sympa-list-hero">
+    <nav class="sympa-breadcrumb" aria-label="[%|loc%]Breadcrumb[%END%]">
+        [% IF user.email && (is_subscriber || is_owner || is_editor || is_listmaster) ~%]
+            <a href="[% 'my' | url_rel %]">[%|loc%]My lists[%END%]</a>
+        [%~ ELSE ~%]
+            <a href="[% 'lists' | url_rel %]">[%|loc%]Index of Lists[%END%]</a>
+        [%~ END %]
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">[% list %]</span>
+    </nav>
+
+    <div class="sympa-list-hero-row">
+        <div class="sympa-list-identity">
+            <div class="sympa-list-title-line">
+                <h1>[% list %]</h1>
+                [% IF st == 'closed' || st == 'family_closed' ~%]
+                    <span class="sympa-badge sympa-badge--warning">[% st | optdesc('status:cap') %]</span>
+                [% ELSIF st == 'pending' ~%]
+                    <span class="sympa-badge sympa-badge--warning">[% st | optdesc('status:cap') %]</span>
+                [% ELSE ~%]
+                    <span class="sympa-badge sympa-badge--success">[% st | optdesc('status:cap') %]</span>
+                [% END ~%]
+                [% IF is_listmaster ~%]
+                    <span class="sympa-badge sympa-badge--outline">[%|loc%]Listmaster[%END%]</span>
+                [% END ~%]
+                [% IF is_owner ~%]
+                    <span class="sympa-badge sympa-badge--outline">[% IF is_privileged_owner %][%|loc%]Privileged owner[%END%][% ELSE %][%|loc%]Owner[%END%][% END %]</span>
+                [% ELSIF is_editor ~%]
+                    <span class="sympa-badge sympa-badge--outline">[%|loc%]Moderator[%END%]</span>
+                [% ELSIF is_subscriber ~%]
+                    <span class="sympa-badge sympa-badge--outline">[%|loc%]Subscriber[%END%]</span>
+                [% END ~%]
+            </div>
+            <p class="sympa-list-subject">[% list_title %]</p>
+            <p class="sympa-list-meta">
+                <span><i class="fa fa-at" aria-hidden="true"></i> [% title | obfuscate(listconf.spam_protection) %]</span>
+                <span><i class="fa fa-users" aria-hidden="true"></i> [%|loc%]Subscribers:[%END%] [% total %]</span>
+                [% IF conf.show_report_abuse == 'on' ~%]
+                    <span class="sympa-report-abuse">[% PROCESS report_abuse.tt2 %]</span>
+                [%~ END %]
+            </p>
+        </div>
+
+        <div class="sympa-list-actions">
+            [% IF !user.email ~%]
+                [% IF may_subscribe && st != 'closed' && st != 'family_closed' && st != 'pending' ~%]
+                    <a class="button" href="[% 'subscribe' | url_rel([list]) %]">[%|loc%]Subscribe[%END%]</a>
+                [% END ~%]
+            [% ELSE ~%]
+                [% IF is_owner ~%]
+                    [% IF may_review ~%]
+                        <a class="button" href="[% 'review' | url_rel([list]) %]"><i class="fa fa-users" aria-hidden="true"></i> [%|loc%]Manage Subscribers[%END%]</a>
+                    [% END ~%]
+                    [% IF may_post && st != 'closed' && st != 'family_closed' ~%]
+                        <a class="button secondary" href="[% 'compose_mail' | url_rel([list]) %]"><i class="fa fa-pen" aria-hidden="true"></i> [%|loc%]Post[%END%]</a>
+                    [% END ~%]
+                [% ELSIF is_editor ~%]
+                    <a class="button" href="[% 'modindex' | url_rel([list]) %]"><i class="fa fa-shield-halved" aria-hidden="true"></i> [%|loc%]Moderate[%END%]</a>
+                    [% IF may_post && st != 'closed' && st != 'family_closed' ~%]
+                        <a class="button secondary" href="[% 'compose_mail' | url_rel([list]) %]"><i class="fa fa-pen" aria-hidden="true"></i> [%|loc%]Post[%END%]</a>
+                    [% END ~%]
+                [% ELSIF is_subscriber ~%]
+                    [% IF may_post && st != 'closed' && st != 'family_closed' ~%]
+                        <a class="button" href="[% 'compose_mail' | url_rel([list]) %]"><i class="fa fa-pen" aria-hidden="true"></i> [%|loc%]Post[%END%]</a>
+                    [% END ~%]
+                    [% IF may_suboptions ~%]
+                        <a class="button secondary" href="[% 'suboptions' | url_rel([list]) %]"><i class="fa fa-sliders" aria-hidden="true"></i> [%|loc%]Subscriber Options[%END%]</a>
+                    [% END ~%]
+                [% ELSE ~%]
+                    [% IF may_subscribe && st != 'closed' && st != 'family_closed' && st != 'pending' ~%]
+                        <a class="button" href="[% 'subscribe' | url_rel([list]) %]">[%|loc%]Subscribe[%END%]</a>
+                    [% END ~%]
+                [% END ~%]
+            [% END ~%]
+        </div>
+    </div>
+</header>
+
+<nav class="sympa-list-tabs" aria-label="[%|loc%]List Options[%END%]">
+    <ul class="sympa-tabs">
+        <li>
+            <a class="sympa-tab[% IF action == 'info' && !archive_empty %] is-active[% END %]" href="[% 'info' | url_rel([list]) %]"[% IF action == 'info' && !archive_empty %] aria-current="page"[% END %]>
+                <i class="fa fa-house" aria-hidden="true"></i> [%|loc%]Home[%END%]
+            </a>
+        </li>
+        [% IF is_shared_allowed && shared == 'exist' && may_d_read ~%]
+            <li>
+                <a class="sympa-tab[% IF is_docs_tab %] is-active[% END %]" href="[% 'd_read' | url_rel([list,'']) %]"[% IF is_docs_tab %] aria-current="page"[% END %]>
+                    <i class="fa fa-folder-open" aria-hidden="true"></i> [%|loc%]Shared documents[%END%]
+                </a>
+            </li>
+        [% END ~%]
+        [% IF is_subscriber && may_suboptions ~%]
+            <li>
+                <a class="sympa-tab[% IF is_sub_tab %] is-active[% END %]" href="[% 'suboptions' | url_rel([list]) %]"[% IF is_sub_tab %] aria-current="page"[% END %]>
+                    <i class="fa fa-sliders" aria-hidden="true"></i> [%|loc%]Subscriber Options[%END%]
+                </a>
+            </li>
+        [% END ~%]
+        [% IF may_review ~%]
+            <li>
+                <a class="sympa-tab[% IF is_members_tab %] is-active[% END %]" href="[% 'review' | url_rel([list]) %]"[% IF is_members_tab %] aria-current="page"[% END %]>
+                    <i class="fa fa-users" aria-hidden="true"></i> [%|loc%]Subscribers[%END%] <span class="sympa-tab-count">[% total || 0 %]</span>
+                </a>
+            </li>
+        [% END ~%]
+        [% IF is_priv ~%]
+            <li class="sympa-tab-menu">
+                <details class="sympa-tab-dropdown"[% IF is_mod_group_active %] open[% END %]>
+                    <summary class="sympa-tab sympa-tab-parent[% IF is_mod_group_active %] is-active[% END %]">
+                        <i class="fa fa-shield-halved" aria-hidden="true"></i> [%|loc%]Moderate[%END%]
+                        <span class="sympa-tab-count">[% mod_group_count %]</span>
+                        <i class="fa fa-chevron-down sympa-tab-caret" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="sympa-tab-submenu">
+                        [% IF is_owner ~%]
+                            <li>
+                                <a class="sympa-tab-subitem[% IF is_subscriptions_tab %] is-active[% END %]" href="[% 'subindex' | url_rel([list]) %]"[% IF is_subscriptions_tab %] aria-current="page"[% END %]>
+                                    <i class="fa fa-user-plus" aria-hidden="true"></i> [%|loc%]Subscription[%END%]
+                                    <span class="sympa-tab-count">[% mod_subscription || 0 %]</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sympa-tab-subitem[% IF is_unsubscriptions_tab %] is-active[% END %]" href="[% 'sigindex' | url_rel([list]) %]"[% IF is_unsubscriptions_tab %] aria-current="page"[% END %]>
+                                    <i class="fa fa-user-minus" aria-hidden="true"></i> [%|loc%]Unsubscription[%END%]
+                                    <span class="sympa-tab-count">[% mod_signoff || 0 %]</span>
+                                </a>
+                            </li>
+                        [% END ~%]
+                        <li>
+                            <a class="sympa-tab-subitem[% IF is_mod_tab %] is-active[% END %]" href="[% 'modindex' | url_rel([list]) %]"[% IF is_mod_tab %] aria-current="page"[% END %]>
+                                <i class="fa fa-envelope-open-text" aria-hidden="true"></i> [%|loc%]Message[%END%]
+                                <span class="sympa-tab-count">[% mod_message || 0 %]</span>
+                            </a>
+                        </li>
+                        [% IF conf.use_blocklist != 'none' ~%]
+                            <li>
+                                <a class="sympa-tab-subitem[% IF is_blocklist_tab %] is-active[% END %]" href="[% 'blocklist' | url_rel([list]) %]"[% IF is_blocklist_tab %] aria-current="page"[% END %]>
+                                    <i class="fa fa-ban" aria-hidden="true"></i> [%|loc%]Blocking[%END%]
+                                    <span class="sympa-tab-count">[% blocklist_count || 0 %]</span>
+                                </a>
+                            </li>
+                        [% END ~%]
+                    </ul>
+                </details>
+            </li>
+        [% END ~%]
+        [% IF can_arc ~%]
+            <li>
+                <a class="sympa-tab[% IF is_arch_tab %] is-active[% END %]" href="[% 'arc' | url_rel([list]) %]"[% IF is_arch_tab %] aria-current="page"[% END %]>
+                    <i class="fa fa-box-archive" aria-hidden="true"></i> [%|loc%]Archive[%END%]
+                </a>
+            </li>
+        [% END ~%]
+        [% IF is_owner ~%]
+            <li>
+                <a class="sympa-tab[% IF is_settings_tab %] is-active[% END %]" href="[% 'admin' | url_rel([list]) %]"[% IF is_settings_tab %] aria-current="page"[% END %]>
+                    <i class="fa fa-gear" aria-hidden="true"></i> [%|loc%]Admin[%END%]
+                </a>
+            </li>
+        [% END ~%]
+    </ul>
+</nav>
+
+<ul class="sympa-list-extra-links">
+    [% TRY %]
+        [% PROCESS additional_list_menu_links.tt2 %]
+    [% CATCH %]
+    [% END %]
+</ul>
+
+[% IF st == 'pending' ~%]
+    <p class="alert-box warning">
+        [%|loc%]List not activated yet. Please wait until a listmaster activated it to be able to use it.[%END%]
+    </p>
+[% END ~%]
 <!-- end title.tt2 -->

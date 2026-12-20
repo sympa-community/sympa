@@ -1,6 +1,6 @@
 <!-- stats.tt2 -->
-[% IF listconf ~%]
-    <h3>[%|loc(listname)%]List %1 statistics[%END%]</h3>
+[% IF listconf && list ~%]
+    <h3>[%|loc(list)%]List %1 statistics[%END%]</h3>
 
     <p>[%|loc%]This page displays overall information regarding the list activity[%END%]</p>
 

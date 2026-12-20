@@ -15,59 +15,65 @@ reference other variables.
 
 <DefineVar>
 CALENDAR
-    <div id="ArcCalendar">
+    <nav id="ArcCalendar" class="sympa-archive-calendar" aria-label="<%|loc%>Archives<%END%>">
         <% FOREACH year = calendar %>
-            <div>
-                <ul class="calendar">
-                    <li class="calendarLinksInactive">
-                        <% year.key %>
-                    </li>
+            <div class="sympa-archive-year">
+                <span class="sympa-archive-year-label"><% year.key %></span>
+                <ul class="calendar sympa-archive-months">
                     <% FOREACH month = ['01' '02' '03' '04' '05' '06' '07' '08' '09' '10' '11' '12'] %>
+                        <% SET mdate = year.key _ '-' _ month _ '-01' %>
                         <% IF year.value.item(month) %>
                             <% IF  year.key == '$yyyy$' && month == '$mois$'%>
-                                <li class="calendarLinksCurrentPage">
-                                    <a href="<% path_cgi %>/arc/<% list %>/<% year.key %>-<% month %>/" title="<%|loc(year.value.item(month))%>%1 message(s)<%END%>">
-                                        <% month %>
+                                <li class="calendarLinksCurrentPage sympa-archive-month is-active">
+                                    <a href="<% path_cgi %>/arc/<% list %>/<% year.key %>-<% month %>/" title="<%|loc(year.value.item(month))%>%1 message(s)<%END%>" aria-current="page">
+                                        <%|locdt(mdate)%>%b<%END%>
                                     </a>
                                 </li>
                             <% ELSE %>
-                                <li class="calendarLinks">
+                                <li class="calendarLinks sympa-archive-month">
                                     <a href="<% path_cgi %>/arc/<% list %>/<% year.key %>-<% month %>/" title="<%|loc(year.value.item(month))%>%1 message(s)<%END%>">
-                                        <% month %>
+                                        <%|locdt(mdate)%>%b<%END%>
                                     </a>
                                 </li>
                             <% END %>
                         <% ELSE %>
-                            <li class="calendarLinksInactive">
-                                <% month %>
+                            <li class="calendarLinksInactive sympa-archive-month is-disabled">
+                                <span>
+                                    <%|locdt(mdate)%>%b<%END%>
+                                </span>
                             </li>
                         <% END %>
                     <% END %>
                 </ul>
             </div>
         <% END %>
-    </div>
+    </nav>
 </DefineVar>
 
 <DefineVar>
 SEARCH_FORM
-    <div class="search_form">
-        <form method="post" action="<% path_cgi %>">
-            <input name="list"                  type="hidden" value="<% list %>" />
-            <input name="archive_name"          type="hidden" value="<% archive_name %>" />
-            <input name="how"                   type="hidden" value="phrase" />
-            <input name="age"                   type="hidden" value="new" />
-            <input name="case"                  type="hidden" value="off" />
-            <input name="match"                 type="hidden" value="partial" />
-            <input name="limit"                 type="hidden" value="10" />
-            <input name="body"                  type="hidden" value="true" />
-            <input name="subj"                  type="hidden" value="true" />
-            <input name="action"                type="hidden" value="arcsearch" />
-            <input name="key_word"              type="text"   id="key_word" size="12" />
-            <input name="action_arcsearch"      type="submit" class="MainMenuLinks disableIfEmpty"
-                   value="<%|loc%>Search<%END%>" data-selector="#key_word" />
-            <input name="action_arcsearch_form" type="submit" class="MainMenuLinks"
-                   value="<%|loc%>Advanced search<%END%>" />
+    <div class="sympa-archive-search">
+        <form method="post" action="<% path_cgi %>" role="search">
+            <fieldset>
+                <input name="list"                  type="hidden" value="<% list %>" />
+                <input name="archive_name"          type="hidden" value="<% archive_name %>" />
+                <input name="how"                   type="hidden" value="phrase" />
+                <input name="age"                   type="hidden" value="new" />
+                <input name="case"                  type="hidden" value="off" />
+                <input name="match"                 type="hidden" value="partial" />
+                <input name="limit"                 type="hidden" value="10" />
+                <input name="body"                  type="hidden" value="true" />
+                <input name="subj"                  type="hidden" value="true" />
+                <input name="action"                type="hidden" value="arcsearch" />
+                <label for="key_word"><%|loc%>Search keywords:<%END%></label>
+                <div class="sympa-archive-search-row">
+                    <input name="key_word" type="search" id="key_word" size="25" />
+                    <input name="action_arcsearch" type="submit" class="MainMenuLinks disableIfEmpty"
+                           value="<%|loc%>Search<%END%>" data-selector="#key_word" />
+                    <input name="action_arcsearch_form" type="submit" class="MainMenuLinks button secondary"
+                           value="<%|loc%>Advanced search<%END%>" />
+                </div>
+            </fieldset>
         </form>
     </div>
 </DefineVar>
@@ -87,7 +93,7 @@ TOP_PANEL
 
 <DefineVar>
 PRINTABLE_MONTH
-    <%|locdt("$yyyy$/$mois$")%>%Y/%m<%END%>
+    <%|locdt("$yyyy$-$mois$-01")%>%B %Y<%END%>
 </DefineVar>
 
 <DefineVar>
@@ -199,76 +205,99 @@ IDXPGEND
 <IDXPGBEGIN>
     [%TAGS <% %> %]
 
-    <!-- begin header -->
-    <div id="ActionHeader">
-        $SEARCH_FORM$
-        $CALENDAR$
-        <div class="text_center">
-            <strong>$PRINTABLE_MONTH$&nbsp;&nbsp;&nbsp;$NUMOFMSG$ <%|loc%>mails<%END%></strong>
+    <div class="sympa-archive-header">
+        <div class="sympa-archive-toolbar">
+            $SEARCH_FORM$
+            <div class="sympa-archive-views" role="group" aria-label="<%|loc%>Display mode<%END%>">
+                <a class="ArcMenuLinksSortActive sympa-archive-view is-active" href="mail$PAGENUM$.html" aria-current="page">
+                    <%|loc%>Chronological<%END%>
+                </a>
+                <a class="ArcMenuLinksSortInactive sympa-archive-view" href="thrd$PAGENUM$.html">
+                    <%|loc%>Thread<%END%>
+                </a>
+            </div>
         </div>
-        <br />
-        <!--   <%|loc%>Page navigation: <%END%><br /> -->
-
-        <span class="search_form">
-            <a class="ArcMenuLinksSortActive" href="mail$PAGENUM$.html">
-                <%|loc%>Chronological<%END%>
-            </a>
-            <a class="ArcMenuLinksSortInactive" href="thrd$PAGENUM$.html">
-                <%|loc%>Thread<%END%>
-            </a>
-        </span>
-        $PREVPGLINK$ <%|loc($PAGENUM$,$NUMOFPAGES$)%>page %1 / %2<%END%> $NEXTPGLINK$
+        <div class="sympa-archive-month-head">
+            <h3>$PRINTABLE_MONTH$ <span class="sympa-badge sympa-badge--info">$NUMOFMSG$ <%|loc%>mails<%END%></span></h3>
+            $CALENDAR$
+        </div>
+        <% IF $NUMOFPAGES$ > 1 %>
+            <div class="sympa-archive-pagination">
+                $PREVPGLINK$ <span class="sympa-archive-page"><%|loc($PAGENUM$,$NUMOFPAGES$)%>page %1 / %2<%END%></span> $NEXTPGLINK$
+            </div>
+        <% END %>
     </div>
-<!-- end header -->
 </IDXPGBEGIN>
 
 <!-- top of message list -->
 <LISTBEGIN>
-    <br />
     <% IF is_owner %>
-        <form id="msglist" action="<% path_cgi %>" method="post">
+        <form id="msglist" class="toggleContainer" data-toggle-selector="input[name='msgid']" action="<% path_cgi %>" method="post">
     <%END%>
-    <ul>
+    <div class="sympa-table-wrap">
+    <table class="listOfItems sympa-archive-table">
+        <caption class="show-for-sr"><%|loc%>List archive<%END%></caption>
+        <thead>
+            <tr>
+                <% IF is_owner %>
+                    <th id="h_selection">
+                        <a href="#" class="toggleButton" title="<%|loc%>Toggle Selection<%END%>">
+                            <i class="far fa-check-square" aria-hidden="true"></i>
+                        </a>
+                    </th>
+                <%END%>
+                <th id="h_subject"><%|loc%>Subject<%END%></th>
+                <th id="h_from"><%|loc%>From<%END%></th>
+                <th id="h_date"><%|loc%>Date<%END%></th>
+            </tr>
+        </thead>
+        <tbody>
 </LISTBEGIN>
 
 <!-- item of maillist.html -->
 <LITEMPLATE>
-        <li>
-            <% IF is_owner %>
-                <% msgidx = msgidx || 0; msgidx = msgidx + 1 ~%>
-                <input type="checkbox" name="msgid" value="$MSGID$"
-                 id="msgid<% msgidx %>"/>
-                <input type="hidden" name="msg_subject" value="$SUBJECTNA$"
-                 class="disableUnlessChecked" disabled
-                 data-selector="#msgid<% msgidx %>" />
-            <%END%>
-            <b>$SUBJECT$</b>, <em>$FROMNAME$</em>
-        </li>
+            <tr>
+                <% IF is_owner %>
+                    <% msgidx = msgidx || 0; msgidx = msgidx + 1 ~%>
+                    <td headers="h_selection">
+                        <input type="checkbox" name="msgid" value="$MSGID$" id="msgid<% msgidx %>"/>
+                        <input type="hidden" name="msg_subject" value="$SUBJECTNA$"
+                         class="disableUnlessChecked" disabled
+                         data-selector="#msgid<% msgidx %>" />
+                    </td>
+                <%END%>
+                <td headers="h_subject"><strong>$SUBJECT$</strong></td>
+                <td headers="h_from"><em>$FROMNAME$</em></td>
+                <td headers="h_date"><%|locdt("$YYYYMMDD$")%>%d/%m/%Y<%END%></td>
+            </tr>
 </LITEMPLATE>
 
 <!-- bottom of message list -->
 <LISTEND>
-    </ul>
-    <br />
+        </tbody>
+    </table>
+    </div>
     <% IF is_owner %>
         <input type="hidden" name="yyyy"   value="$yyyy$" />
         <input type="hidden" name="month"  value="$mois$" />
         <input type="hidden" name="action" value="remove_arc" />
         <input type="hidden" name="list"   value ="<% list %>" />
-        <% IF conf.reporting_spam_script_path %>
-            <input type="checkbox" id="signal_as_spam" name="signal_as_spam">
-            <label for="signal_as_spam">
-                <%|loc%>Report messages as undetected spam<%END%>
-            </label>
-        <%END%>
-        <br />
-        <input type="button" class="MainMenuLinks"
-               value="<%|loc%>Toggle Selection<%END%>" />
-        <input type="submit" class="MainMenuLinks" name="action_remove_arc"
-               value="<%|loc%>Tag messages for deletion<%END%>" />
-        <br />
-        <br />
-
+        <div class="sympa-table-actions">
+            <% IF conf.reporting_spam_script_path %>
+                <div class="sympa-inline-check">
+                    <input type="checkbox" id="signal_as_spam" name="signal_as_spam">
+                    <label for="signal_as_spam">
+                        <%|loc%>Report messages as undetected spam<%END%>
+                    </label>
+                </div>
+            <%END%>
+            <div>
+                <input class="MainMenuLinks disableUnlessChecked"
+                       data-selector="input[name='msgid']"
+                       type="submit" name="action_remove_arc"
+                       value="<%|loc%>Tag messages for deletion<%END%>" />
+            </div>
+        </div>
         </form>
     <%END%>
 </LISTEND>
@@ -339,34 +368,34 @@ TIDXPGEND
 </TIDXPGBEGIN>
 
 <THEAD>
-    <!-- begin header -->
-    <div id="ActionHeader">
-        $SEARCH_FORM$
-        $CALENDAR$
-        <div class="text_center">
-            <strong>
-                $PRINTABLE_MONTH$&nbsp;&nbsp;&nbsp;$NUMOFMSG$ <%|loc%>mails<%END%>
-            </strong>
+    <div class="sympa-archive-header">
+        <div class="sympa-archive-toolbar">
+            $SEARCH_FORM$
+            <div class="sympa-archive-views" role="group" aria-label="<%|loc%>Display mode<%END%>">
+                <a class="ArcMenuLinksSortInactive sympa-archive-view" href="mail$PAGENUM$.html">
+                    <%|loc%>Chronological<%END%>
+                </a>
+                <a class="ArcMenuLinksSortActive sympa-archive-view is-active" href="thrd$PAGENUM$.html" aria-current="page">
+                    <%|loc%>Thread<%END%>
+                </a>
+            </div>
         </div>
-        <br />
-        <!--  <%|loc%>Page navigation: <%END%><br /> -->
-
-        <span class="search_form">
-            <a class="ArcMenuLinksSortInactive" href="mail$PAGENUM$.html">
-                <%|loc%>Chronological<%END%>
-            </a>
-            <a class="ArcMenuLinksSortActive" href="thrd$PAGENUM$.html">
-                <%|loc%>Thread<%END%>
-            </a>
-        </span>
-        $TPREVPGLINK$ <%|loc($PAGENUM$,$NUMOFPAGES$)%>page %1 / %2<%END%> $TNEXTPGLINK$
+        <div class="sympa-archive-month-head">
+            <h3>$PRINTABLE_MONTH$ <span class="sympa-badge sympa-badge--info">$NUMOFMSG$ <%|loc%>mails<%END%></span></h3>
+            $CALENDAR$
+        </div>
+        <% IF $NUMOFPAGES$ > 1 %>
+            <div class="sympa-archive-pagination">
+                $TPREVPGLINK$ <span class="sympa-archive-page"><%|loc($PAGENUM$,$NUMOFPAGES$)%>page %1 / %2<%END%></span> $TNEXTPGLINK$
+            </div>
+        <% END %>
     </div>
-    <!-- end header -->
 
     <% IF is_owner %>
-        <form id="msglist" action="<% path_cgi %>" method="post">
+        <form id="msglist" class="toggleContainer" data-toggle-selector="input[name='msgid']" action="<% path_cgi %>" method="post">
     <%END%>
-    <ul>
+    <div class="sympa-archive-thread">
+    <ul class="sympa-thread-list">
 </THEAD>
 
 <TSINGLETXT>
@@ -417,20 +446,22 @@ TIDXPGEND
 
 <TFOOT>
     </ul>
+    </div>
     <% IF is_owner %>
             <input type="hidden" name="yyyy" value="$yyyy$" />
             <input type="hidden" name="month" value="$mois$" />
             <input type="hidden" name="action" value="remove_arc" />
             <input type="hidden" name="list" value ="<% list %>" />
-            <input type="button" class="MainMenuLinks"
-                   value="<%|loc%>Toggle Selection<%END%>" />
-            <input type="submit" class="MainMenuLinks" name="action_remove_arc"
-                   value="<%|loc%>Tag messages for deletion<%END%>" />
-            <br />
-            <br />
+            <div class="sympa-table-actions">
+                <div>
+                    <input class="MainMenuLinks disableUnlessChecked"
+                           data-selector="input[name='msgid']"
+                           type="submit" name="action_remove_arc"
+                           value="<%|loc%>Tag messages for deletion<%END%>" />
+                </div>
+            </div>
         </form>
     <%END%>
-    <br />
 </TFOOT>
 
 <TIDXPGEND>
@@ -737,14 +768,9 @@ Subject:strong
 <!-- ============================================================== -->
 
 <DAYBEGIN>
-<li>
-    <strong><%|locdt("$YYYYMMDD$")%>%y/%m/%d<%END%></strong>
-    <ul>
 </DAYBEGIN>
 
 <DAYEND>
-    </ul>
-</li>
 </DAYEND>
 
 <WEEKDAYS>

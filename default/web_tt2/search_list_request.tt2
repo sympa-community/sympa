@@ -1,14 +1,18 @@
 <!-- search_list_request.tt2 -->
-<h2><i class="fa fa-search"></i> [%|loc%]Search for list(s)[%END%]</h2>
-<form action="[% path_cgi %]" method="post">
+<div class="sympa-page-head">
+    <div class="sympa-page-head-text">
+        <h1 class="sympa-page-title">[%|loc%]Search for list(s)[%END%]</h1>
+    </div>
+</div>
+<form class="sympa-search-form" action="[% path_cgi %]" method="post" role="search">
     <fieldset>
-        <label for="filter_list">[%|loc%]Search keywords:[%END%]</label>
-        <input type="text" id="filter_list" size="14"
-         name="filter_list" value="[% filter_list %]"
-         title="[%|loc%]Enter a list name[%END%]"
-         placeholder="[%|loc%]Enter a list name[%END%]"/>
+        <label class="show-for-sr" for="filter_list">[%|loc%]Search keywords:[%END%]</label>
+        <i class="fa fa-search" aria-hidden="true"></i>
+        <input type="search" id="filter_list" name="filter_list" value="[% filter_list %]"
+               title="[%|loc%]Enter a list name[%END%]"
+               placeholder="[%|loc%]Enter a list name[%END%]" />
         <input type="hidden" name="action" value="search_list" />
-        <input class="MainMenuLinks heavyWork" type="submit" name="action_search_list" value="[%|loc%]Search lists[%END%]" />
+        <button class="button heavyWork" type="submit" name="action_search_list">[%|loc%]Search lists[%END%]</button>
     </fieldset>
 </form>
 <!-- end search_list_request.tt2 -->

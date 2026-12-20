@@ -2,63 +2,86 @@
 <h2>[%|loc%]Listing unsubscription to moderate[%END%]</h2>
 
 [% IF mod_signoff && signoffs %]
+    [% PROCESS table_controls.tt2 controls_position='top' controls_action='sigindex' controls_with_order=1 ~%]
+
     <form id="sigindex" name="sigindex" action="[% path_cgi %]" method="POST">
-        <fieldset class="toggleContainer" data-toggle-selector="input[name='id']" role="table">
+        <fieldset class="toggleContainer" data-toggle-selector="input[name='id']" role="group">
             <input type="hidden" name="list" value="[% list %]" form="sigindex" />
-            <div class="row" role="row">
-                <div class="small-2 medium-1 columns" role="columnheader">
-                    <a href="#" data-tooltip aria-haspopup="true"
-                       title="[%|loc%]Toggle Selection[%END%]"
-                       class="toggleButton">
-                        <i class="far fa-check-square"></i>
-                    </a>&nbsp;&nbsp;
-                </div>
-                <div class="small-10 medium-7 columns" role="columnheader">
-                    <label>[%|loc%]Email[%END%]</label>
-                </div>
-                <div class="small-11 medium-4 columns" role="columnheader">
-                    <label>[%|loc%]Date[%END%]</label>
-                </div>
+            <div class="sympa-table-wrap">
+            <table class="listOfItems sympa-unsubscriptions-table">
+                <caption class="show-for-sr">[%|loc%]Listing unsubscription to moderate[%END%]</caption>
+                <thead>
+                <tr>
+                    <th id="h_selection">
+                        <a href="#" data-tooltip aria-haspopup="true"
+                           title="[%|loc%]Toggle Selection[%END%]"
+                           class="toggleButton">
+                            <i class="far fa-check-square"></i>
+                        </a>
+                    </th>
+                    [% SET next_order = (sortby == 'email' && order == 'asc') ? 'desc' : 'asc' ~%]
+                    <th id="h_email"[% IF sortby == 'email' %] class="sortby" aria-sort="[% IF order == 'asc' %]ascending[% ELSE %]descending[% END %]"[% END %]>
+                        <a href="[% 'sigindex' | url_rel([list, 1, size, 'email', next_order]) %]">
+                            [%|loc%]Email[%END%]
+                            [% IF sortby == 'email' ~%]
+                                <i class="fa [% IF order == 'asc' %]fa-sort-up[% ELSE %]fa-sort-down[% END %]" aria-hidden="true"></i>
+                            [%~ ELSE ~%]
+                                <i class="fa fa-sort" aria-hidden="true"></i>
+                            [%~ END %]
+                        </a>
+                    </th>
+                    [% SET next_order = (sortby == 'date' && order == 'asc') ? 'desc' : 'asc' ~%]
+                    <th id="h_date"[% IF sortby == 'date' %] class="sortby" aria-sort="[% IF order == 'asc' %]ascending[% ELSE %]descending[% END %]"[% END %]>
+                        <a href="[% 'sigindex' | url_rel([list, 1, size, 'date', next_order]) %]">
+                            [%|loc%]Date[%END%]
+                            [% IF sortby == 'date' ~%]
+                                <i class="fa [% IF order == 'asc' %]fa-sort-up[% ELSE %]fa-sort-down[% END %]" aria-hidden="true"></i>
+                            [%~ ELSE ~%]
+                                <i class="fa fa-sort" aria-hidden="true"></i>
+                            [%~ END %]
+                        </a>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                [% FOREACH sig = signoffs ~%]
+                    <tr>
+                        <td headers="h_selection">
+                            <input type="checkbox" name="id" value="[% sig.key %]"
+                                   form="sigindex" />
+                        </td>
+                        <td headers="h_email" class="sympa-email-cell">[% sig.value.email %]</td>
+                        <td headers="h_date">[% sig.value.date %]</td>
+                    </tr>
+                [%~ END %]
+                </tbody>
+            </table>
             </div>
-
-            [% FOREACH sig = signoffs ~%]
-                <div class="row" role="row">
-                    <div class="columns" role="separator"><hr /></div>
-                </div>
-                <div class="row" role="row">
-                    <div class="small-2 medium-1 columns" role="cell">
-                        <input type="checkbox" name="id" value="[% sig.key %]"
-                               form="sigindex" />&nbsp;&nbsp;
-                    </div>
-                    <div class="small-10 medium-7 columns" role="cell">
-                        [% sig.value.email %]
-                    </div>
-                    <div class="small-11 medium-4 columns" role="cell">
-                        [% sig.value.date %]
-                    </div>
-                </div>
-            [%~ END %]
-
             <input type="hidden" name="previous_action" value="sigindex" />
             <input type="hidden" name="previous_list" value="[% list %]" />
-            <div class="row" role="row">
-                <div class="columns">
-                    [%# If a list is not 'open' and allow_subscribe_if_pending has been set to
-                    'off', del cannot be performed. ~%]
-                    [% IF list_status == 'open' || conf.allow_subscribe_if_pending == 'on' ~%]
-                        <input class="MainMenuLinks disableUnlessChecked"
-                               data-selector="input[name='id']"
-                               type="submit" form="sigindex" name="action_auth_del"
-                               value="[%|loc%]Delete selected addresses[%END%]" />
-                    [%~ END %]
-                    <input class="MainMenuLinks disableUnlessChecked"
-                           data-selector="input[name='id']"
-                           type="submit" form="sigindex" name="action_decl_del"
-                           value="[%|loc%]Reject selected addresses[%END%]" />
-                </div>
-            </div>
         </fieldset>
     </form>
+
+    [% PROCESS table_controls.tt2 controls_position='bottom' controls_action='sigindex' controls_with_order=1 ~%]
+
+    <div class="sympa-table-actions">
+        <div>
+            [%# If a list is not 'open' and allow_subscribe_if_pending has been set to
+            'off', del cannot be performed. ~%]
+            [% IF list_status == 'open' || conf.allow_subscribe_if_pending == 'on' ~%]
+                <input class="MainMenuLinks disableUnlessChecked"
+                       data-selector="input[name='id']"
+                       type="submit" form="sigindex" name="action_auth_del"
+                       value="[%|loc%]Delete selected addresses[%END%]" />
+            [%~ END %]
+        </div>
+        <div>
+            <input class="MainMenuLinks disableUnlessChecked"
+                   data-selector="input[name='id']"
+                   type="submit" form="sigindex" name="action_decl_del"
+                   value="[%|loc%]Reject selected addresses[%END%]" />
+        </div>
+    </div>
 [%~ ELSE ~%]
     <p class="small-8 small-centered columns alert-box info text-center">
         [%|loc%]No unsubscription requests[%END%]

@@ -1,6 +1,7 @@
 <!-- subscriber_table.tt2 -->
 [% IF total != 0 %]
-    <table  class="listOfItems responsive">
+    <div class="sympa-table-wrap">
+    <table class="listOfItems responsive sympa-members-table">
         <caption>[%|loc%]List members[%END%]</caption>
         <thead>
             <tr>
@@ -14,26 +15,35 @@
                     </th>
                 [% END %]
 
-                [% SET colspan = colspan + 3 %]
+                [% SET colspan = colspan + 1 %]
                 [% IF sortby == 'email' %]
-                    <th id="h_email" colspan="2" class="sortby">
-                        [%|loc%]Email[%END%]
-                    </th>
-                [% ELSE %]
-                    <th id="h_email" colspan="2">
+                    <th id="h_email" class="sortby" aria-sort="ascending">
                         <a href="[% 'review' | url_rel([list,1,size,'email']) %]">
                             [%|loc%]Email[%END%]
+                            <i class="fa fa-sort-up" aria-hidden="true"></i>
+                        </a>
+                    </th>
+                [% ELSE %]
+                    <th id="h_email">
+                        <a href="[% 'review' | url_rel([list,1,size,'email']) %]">
+                            [%|loc%]Email[%END%]
+                            <i class="fa fa-sort" aria-hidden="true"></i>
                         </a>
                     </th>
                 [% END %]
+                [% SET colspan = colspan + 1 %]
                 [% IF sortby == 'domain' %]
-                    <th id="h_domain" class="sortby">
-                        [%|loc%]Domain[%END%]
+                    <th id="h_domain" class="sortby" aria-sort="ascending">
+                        <a href="[% 'review' | url_rel([list,1,size,'domain']) %]">
+                            [%|loc%]Domain[%END%]
+                            <i class="fa fa-sort-up" aria-hidden="true"></i>
+                        </a>
                     </th>
                 [% ELSE %]
                     <th id="h_domain">
                         <a href="[% 'review' | url_rel([list,1,size,'domain']) %]">
                             [%|loc%]Domain[%END%]
+                            <i class="fa fa-sort" aria-hidden="true"></i>
                         </a>
                     </th>
                 [% END %]
@@ -46,13 +56,17 @@
 
                 [% SET colspan = colspan + 1 %]
                 [% IF sortby == 'name' %]
-                    <th id="h_name" class="sortby">
-                        [%|loc%]Name[%END%]
+                    <th id="h_name" class="sortby" aria-sort="ascending">
+                        <a href="[% 'review' | url_rel([list,1,size,'name']) %]">
+                            [%|loc%]Name[%END%]
+                            <i class="fa fa-sort-up" aria-hidden="true"></i>
+                        </a>
                     </th>
                 [% ELSE %]
                     <th id="h_name">
                         <a href="[% 'review' | url_rel([list,1,size,'name']) %]">
                             [%|loc%]Name[%END%]
+                            <i class="fa fa-sort" aria-hidden="true"></i>
                         </a>
                     </th>
                 [% END %]
@@ -63,24 +77,32 @@
                         [%|loc%]Reception[%END%]
                     </th>
                     [% IF sortby == 'sources' %]
-                        <th id="h_sources" class="sortby">
-                            [%|loc%]Sources[%END%]
+                        <th id="h_sources" class="sortby" aria-sort="descending">
+                            <a href="[% 'review' | url_rel([list,1,size,'sources']) %]">
+                                [%|loc%]Sources[%END%]
+                                <i class="fa fa-sort-down" aria-hidden="true"></i>
+                            </a>
                         </th>
                     [% ELSE %]
                         <th id="h_sources">
                             <a href="[% 'review' | url_rel([list,1,size,'sources']) %]" >
                                 [%|loc%]Sources[%END%]
+                                <i class="fa fa-sort" aria-hidden="true"></i>
                             </a>
                         </th>
                     [% END %]
                     [% IF sortby == 'date' %]
-                        <th id="h_date" class="sortby">
-                            [%|loc%]Sub date[%END%]
+                        <th id="h_date" class="sortby" aria-sort="descending">
+                            <a href="[% 'review' | url_rel([list,1,size,'date']) %]">
+                                [%|loc%]Sub date[%END%]
+                                <i class="fa fa-sort-down" aria-hidden="true"></i>
+                            </a>
                         </th>
                     [% ELSE %]
                         <th id="h_date">
                             <a href="[% 'review' | url_rel([list,1,size,'date']) %]" >
                                 [%|loc%]Sub date[%END%]
+                                <i class="fa fa-sort" aria-hidden="true"></i>
                             </a>
                         </th>
                     [% END %]
@@ -108,44 +130,30 @@
                             <input type="checkbox" name="email" value="[% u.email %]" />
                         </td>
                 [% END %]
-                [% IF u.bounce %]
-                        <td headers="h_email h_domain" colspan="2" class="text-left">
-                            [% IF is_owner %]
-                                <a href="[% 'editsubscriber' | url_rel([list],{email=>u.email,previous_action=>action}) %]">
-                                    [% u.email %]
-                                </a>
-                            [% ELSE %]
-                                [% u.email %]
-                            [% END %]
-                        </td>
+                <td headers="h_email" class="sympa-email-cell">
                     [% IF is_owner %]
-                        <td class="color7">
-                            <strong>[%|loc%]bouncing[%END%]</strong>
-                        </td>
+                        <a href="[% 'editsubscriber' | url_rel([list],{email=>u.email,previous_action=>action}) %]">
+                            [% u.email %]
+                        </a>
+                    [% ELSE %]
+                        [% u.email %]
                     [% END %]
-                [% ELSE %]
-                        <td headers="h_email h_domain" colspan="3" class="text-left">
-                            [% IF is_owner %]
-                                <a href="[% 'editsubscriber' | url_rel([list],{email=>u.email,previous_action=>action}) %]">
-                                    [% u.email %]
-                                </a>
-                            [% ELSE %]
-                                [% u.email %]
-                            [% END %]
-                        </td>
-                [% END %]
+                    [% IF u.bounce && is_owner ~%]
+                        <span class="sympa-badge sympa-badge--warning sympa-email-badge">[%|loc%]bouncing[%END%]</span>
+                    [%~ END ~%]
+                </td>
+                <td headers="h_domain">[% u.email.split('@').last %]</td>
 
                 [% IF pictures_display %]
+                    <td headers="h_picture">
                     [% IF u.pictures_url %]
-                        <td headers="h_picture">
-                            <a href="[%u.pictures_url%]" title="[%|loc%]Open in a new window[%END%]" target="pictures">
-                                <img class="Pictures" src="[%u.pictures_url%]" alt="[%|loc(u.email)%]%1's picture[%END%]" />
-                            </a>
-                        </td>
+                        <a href="[%u.pictures_url%]" title="[%|loc%]Open in a new window[%END%]" target="pictures">
+                            <img class="Pictures" src="[%u.pictures_url%]" alt="[%|loc(u.email)%]%1's picture[%END%]" />
+                        </a>
                     [% ELSE %]
-                        <td>
-                        </td>
+                        <span class="sympa-avatar sympa-avatar--placeholder" aria-hidden="true"><i class="fa fa-user"></i></span>
                     [% END %]
+                    </td>
                 [% END %]
                         <td headers="h_name">
                             <span>
@@ -195,6 +203,7 @@
             [% END %]
         </tbody>
     </table>
+    </div>
 [% ELSE %]
     <p class="small-12 medium-8 medium-centered columns alert-box info text-center">[%|loc%]List has no subscribers[%END%]</p>
 [% END %]
