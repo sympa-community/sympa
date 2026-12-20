@@ -426,9 +426,13 @@ sub get_cookie_domain {
     my $dotdom = lc $cookie_domain;
     $dotdom =~ s/\A(?![.])/./;
 
+    # An IP literal is not a valid cookie domain (RFC 6265); CGI.pm 4.66
+    # or later dies on it and wwsympa crashes.  Keep the configured domain.
     unless (substr($http_host, -length($dotdom)) eq $dotdom
         or ".$http_host" eq $dotdom
-        or $cookie_domain eq 'localhost') {
+        or $cookie_domain eq 'localhost'
+        or $http_host =~ /:/    # IPv6 literal, usually bracketed
+        or $http_host =~ /\A\d{1,3}(?:\.\d{1,3}){3}\z/) {
         $log->syslog('debug',
             '(%s) Does NOT match HTTP_HOST; setting cookie_domain to %s',
             $cookie_domain, $http_host);
