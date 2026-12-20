@@ -6,9 +6,9 @@ AUTHOR_EMAIL="devel@sympa.community"
 AUTHOR_NAME="Sympa authors"
 SYMPA_PUSH_BRANCH="translation"
 TRANS_PROJECTS="sympa web_help terminology"
-TRANS_DIRECTORY=/var/lib/pootle/translations
+TRANS_DIRECTORY="${1:-/var/lib/pootle/translations}"
 VIRTUALENV_USER="pootle"
-VIRTUALENV_SOURCE="${1:-$HOME/env}"/bin/activate
+VIRTUALENV_SOURCE="${2:-$HOME/env}"/bin/activate
 
 function cmp_templates() {
     python <<'EOF' - "$1" "$2"
@@ -48,9 +48,9 @@ set +x
 . "$VIRTUALENV_SOURCE"
 $SET_X
 
-if [ -v 1 ]; then
-    TRANS_DIRECTORY="$1"
-fi
+#if [ -v 1 ]; then
+#    TRANS_DIRECTORY="$1"
+#fi
 test -d "$TRANS_DIRECTORY"
 test -r "$TRANS_DIRECTORY"
 test -w "$TRANS_DIRECTORY"
