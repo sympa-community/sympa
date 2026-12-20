@@ -1,4 +1,5 @@
 <!-- get_closed_lists.tt2 -->
+[% view_base_url = action | url_rel %]
 
 <form name="myform"
       class="toggleContainer" data-toggle-selector="input[name='selected_lists']"
@@ -6,53 +7,80 @@
     <fieldset>
         <h2>[%|loc%]Closed lists[%END%]</h2>
 
-        [% IF closed.size %]
-            <table class="responsive table_style">
-                <caption>[%|loc%]Closed lists[%END%]</caption>
-                <tr class="color_light">
-                    <th id="h_selection">
-                        <a href="#"
-                           data-tooltip aria-haspopup="true"
-                           title="[%|loc%]Toggle Selection[%END%]"
-                           class="toggleButton">
-                            <i class="far fa-check-square"></i>
-                        </a>
-                    </th>
-                    <th id="h_name">[%|loc%]list name[%END%]</th>
-                    <th id="h_subject">[%|loc%]list subject[%END%]</th>
-                    <th id="h_owner">[%|loc%]Requested by[%END%]</th>
-                    <th id="h_update">[%|loc%]Last update[%END%]</th>
-                </tr>
+        <div class="sympa-result-bar">
+            [% PROCESS list_view_switch.tt2 %]
+        </div>
 
-                [% FOREACH list = closed %]
-                    [% IF dark == '1' %]
-                        <tr>[% SET dark = 0 %]
-                    [% ELSE %]
-                        <tr class="color0">[% SET dark = 1 %]
-                    [% END %]
-                            <td headers="h_selection">
-                                <input type="checkbox" name="selected_lists" value="[% list.key %]" />
-                            </td>
-                            <td headers="h_name">
-                                <a href="[% 'admin' | url_rel([list.key]) %]">[% list.key %]</a>
-                            </td>
-                            <td headers="h_subject">[% list.value.subject %]</td>
-                            <td headers="h_owner">[% list.value.by %]</td>
-                            <td headers="h_update">
-                                [% list.value.update_epoch | optdesc('unixtime') %]
-                            </td>
-                        </tr>
-                [% END %]
-            </table>
+        [% IF closed.size ~%]
+            [% IF list_view_mode == 'table' ~%]
+                <div class="sympa-table-wrap">
+                    <table class="listOfItems sympa-lists-table">
+                        <caption class="show-for-sr">[%|loc%]Closed lists[%END%]</caption>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <a href="#"
+                                       data-tooltip aria-haspopup="true"
+                                       title="[%|loc%]Toggle Selection[%END%]"
+                                       class="toggleButton">
+                                        <i class="far fa-check-square"></i>
+                                    </a>
+                                </th>
+                                <th>[%|loc%]list name[%END%]</th>
+                                <th>[%|loc%]list subject[%END%]</th>
+                                <th>[%|loc%]Requested by[%END%]</th>
+                                <th>[%|loc%]Last update[%END%]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            [% FOREACH list = closed ~%]
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="selected_lists" value="[% list.key %]" aria-label="[% list.key %]" />
+                                    </td>
+                                    <td>
+                                        <a class="sympa-table-title" href="[% 'admin' | url_rel([list.key]) %]">[% list.key %]</a>
+                                    </td>
+                                    <td>[% list.value.subject %]</td>
+                                    <td>[% list.value.by %]</td>
+                                    <td>[% list.value.update_epoch | optdesc('unixtime') %]</td>
+                                </tr>
+                            [% END ~%]
+                        </tbody>
+                    </table>
+                </div>
+            [%~ ELSE ~%]
+                <div class="sympa-list-grid">
+                    [% FOREACH list = closed ~%]
+                        <article class="sympa-list-card">
+                            <div class="sympa-list-card-head">
+                                <h3><a href="[% 'admin' | url_rel([list.key]) %]">[% list.key %]</a></h3>
+                                <input type="checkbox" name="selected_lists" value="[% list.key %]" aria-label="[% list.key %]" />
+                            </div>
+                            <p class="sympa-list-card-subject">[% list.value.subject %]</p>
+                            <p class="sympa-list-card-meta">
+                                <span><i class="fa fa-user" aria-hidden="true"></i> [% list.value.by %]</span>
+                                <span><i class="fa fa-calendar" aria-hidden="true"></i> [% list.value.update_epoch | optdesc('unixtime') %]</span>
+                            </p>
+                            <div class="sympa-list-card-actions">
+                                <a class="button small secondary" href="[% 'admin' | url_rel([list.key]) %]">[%|loc%]Admin[%END%]</a>
+                            </div>
+                        </article>
+                    [% END ~%]
+                </div>
+            [%~ END ~%]
             <div>
                 <input class="MainMenuLinks disableUnlessChecked"
                        data-selector="input[name='selected_lists']"
                        type="submit" name="action_purge_list"
                        value="[%|loc%]Purge selected lists[%END%]" />
             </div>
-        [% ELSE %]
-            <p class="small-12 medium-8 medium-centered columns alert-box info text-center">[%|loc%] No closed lists[%END%]</p>
-        [% END %]
+        [%~ ELSE ~%]
+            <div class="sympa-empty-card">
+                <i class="fa fa-box-archive" aria-hidden="true"></i>
+                <p>[%|loc%]No closed lists[%END%]</p>
+            </div>
+        [%~ END ~%]
     </fieldset>
 </form>
 

@@ -188,6 +188,7 @@ nobase_default_DATA = \
 	web_tt2/choosepasswd.tt2 \
 	web_tt2/compose_mail.tt2 \
 	web_tt2/config_common.tt2 \
+	web_tt2/config_sections_nav.tt2 \
 	web_tt2/confirm_action.tt2 \
 	web_tt2/copy_template.tt2 \
 	web_tt2/crash.tt2 \
@@ -284,6 +285,7 @@ nobase_default_DATA = \
 	web_tt2/list_button_header.tt2 \
 	web_tt2/lists_categories.tt2 \
 	web_tt2/list_menu.tt2 \
+	web_tt2/list_view_switch.tt2 \
 	web_tt2/list_panel.tt2 \
 	web_tt2/lists.tt2 \
 	web_tt2/loginbanner.tt2 \
@@ -330,6 +332,7 @@ nobase_default_DATA = \
 	web_tt2/subscriber_table.tt2 \
 	web_tt2/suspend_request.tt2 \
 	web_tt2/sympa_menu.tt2 \
+	web_tt2/table_controls.tt2 \
 	web_tt2/ticket.tt2 \
 	web_tt2/title.tt2 \
 	web_tt2/tracking.tt2 \

@@ -40,7 +40,7 @@ $(function() {
 
 /* Open in a new window. */
 $(function() {
-    $('.openInNewWindow').on('click', function(){
+    $('.openInNewWindow').not('a[href*="/nomenu/help"]').on('click', function(){
         window.open($(this).attr('href'), $(this).attr('target'),
             'toolbar=no,location=no,directories=no,status=no,menubar=no,' +
             'scrollbars=yes,resizable=yes,copyhistory=no,' +
@@ -144,16 +144,34 @@ $(function() {
 
 /* Loading color picker widget. */
 $(function() {
+    function applySympaColorPreview(input, value) {
+        var match = /^color_(\d+)$/.exec(input.id || '');
+        var color = (value || input.value || '')
+            .replace(/^\s+|\s+$/g, '');
+        if (!match || !/^#[0-9a-fA-F]{3,8}$/.test(color)) {
+            return;
+        }
+        document.documentElement.style.setProperty(
+            '--sympa-raw-' + match[1], color
+        );
+    }
+
     if ($.minicolors) {
         // jQuery MiniColors
         // https://labs.abeautifulsite.net/jquery-minicolors/
         $('input.colorPicker').each(function(){
             $(this).minicolors({
-                defaultValue: $(this).data('color')
+                defaultValue: $(this).data('color'),
+                change: function(hex) {
+                    applySympaColorPreview(this, hex);
+                }
             });
             $(this).closest('.columns').css('overflow', 'visible');
         });
     }
+    $('input.colorPicker').on('input change', function() {
+        applySympaColorPreview(this, this.value);
+    });
 });
 
 /* Emulates AJAX reveal modal button of Foundation 5. */
@@ -352,5 +370,178 @@ $(function() {
             curmonth.position().top - container.position().top -
             (container.height() - curmonth.height()) / 2);
     });
+});
+
+/* Open help pages in a lightweight dialog instead of a new window. */
+$(function() {
+    var dialog = null;
+    var titleEl = null;
+    var bodyEl = null;
+    var lastTrigger = null;
+    var loadToken = 0;
+
+    function ensureHelpDialog() {
+        if (dialog) {
+            return dialog;
+        }
+        dialog = document.createElement('dialog');
+        dialog.className = 'sympa-help-dialog';
+        dialog.setAttribute('aria-labelledby', 'sympa-help-dialog-title');
+
+        var inner = document.createElement('div');
+        inner.className = 'sympa-help-dialog-inner';
+
+        var head = document.createElement('div');
+        head.className = 'sympa-help-dialog-head';
+
+        titleEl = document.createElement('h2');
+        titleEl.className = 'sympa-help-dialog-title';
+        titleEl.id = 'sympa-help-dialog-title';
+
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'sympa-help-dialog-close';
+        closeBtn.setAttribute('aria-label', sympa.closeText || 'Close');
+        closeBtn.innerHTML = '<i class="fa fa-xmark" aria-hidden="true"></i>';
+
+        bodyEl = document.createElement('div');
+        bodyEl.className = 'sympa-help-dialog-body';
+
+        head.appendChild(titleEl);
+        head.appendChild(closeBtn);
+        inner.appendChild(head);
+        inner.appendChild(bodyEl);
+        dialog.appendChild(inner);
+        document.body.appendChild(dialog);
+
+        closeBtn.addEventListener('click', function() {
+            dialog.close();
+        });
+        dialog.addEventListener('click', function(event) {
+            if (event.target === dialog) {
+                dialog.close();
+            }
+        });
+        dialog.addEventListener('close', function() {
+            if (lastTrigger && document.body.contains(lastTrigger)) {
+                lastTrigger.focus();
+            }
+        });
+        return dialog;
+    }
+
+    function sanitizeHelpContent(root) {
+        Array.prototype.forEach.call(root.querySelectorAll('script, iframe, object, embed'), function(node) {
+            node.parentNode.removeChild(node);
+        });
+        Array.prototype.forEach.call(root.querySelectorAll('*'), function(el) {
+            Array.prototype.forEach.call(el.attributes, function(attr) {
+                if (/^on/i.test(attr.name)) {
+                    el.removeAttribute(attr.name);
+                } else if (/^(?:href|src|action)$/i.test(attr.name)
+                    && /^\s*javascript:/i.test(attr.value)) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        return root;
+    }
+
+    function loadHelp(url, trigger) {
+        var d = ensureHelpDialog();
+        var token = ++loadToken;
+        var base;
+        try {
+            base = new URL(url, window.location.href);
+        } catch (e) {
+            return;
+        }
+        if (base.origin !== window.location.origin) {
+            return;
+        }
+        if (trigger) {
+            lastTrigger = trigger;
+        }
+        titleEl.textContent = (trigger && trigger.getAttribute('title')) || '';
+        bodyEl.innerHTML = '<p class="sympa-help-dialog-loading"></p>';
+        bodyEl.firstChild.textContent = sympa.loadingText || '';
+        if (!d.open) {
+            d.showModal();
+        }
+        fetch(base.href, { credentials: 'same-origin' })
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.text();
+            })
+            .then(function(html) {
+                if (token !== loadToken) {
+                    return;
+                }
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var content = doc.querySelector('.nomenu') || doc.querySelector('main') || doc.body;
+                sanitizeHelpContent(content);
+                var heading = content.querySelector('h1, h2');
+                var title = heading ? heading.textContent.trim() : '';
+                if (heading && heading.parentNode) {
+                    heading.parentNode.removeChild(heading);
+                }
+                titleEl.textContent = title || (trigger && trigger.getAttribute('title')) || '';
+                bodyEl.innerHTML = content.innerHTML;
+                Array.prototype.forEach.call(bodyEl.querySelectorAll('a[href]'), function(link) {
+                    var href = link.getAttribute('href');
+                    if (!href || /^#/.test(href)) {
+                        return;
+                    }
+                    var resolved = new URL(href, base);
+                    link.href = resolved.href;
+                    if (resolved.origin === window.location.origin) {
+                        link.removeAttribute('target');
+                    } else {
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                    }
+                });
+                bodyEl.scrollTop = 0;
+            })
+            .catch(function() {
+                if (token !== loadToken) {
+                    return;
+                }
+                if (base.href) {
+                    window.open(base.href, 'wws_help', 'noopener');
+                }
+                d.close();
+            });
+    }
+
+    document.addEventListener('click', function(event) {
+        var link = event.target.closest
+            ? event.target.closest('a[href*="/nomenu/help"], a.openInNewWindow[target="wws_help"]')
+            : null;
+        if (!link) {
+            return;
+        }
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        if (typeof HTMLDialogElement === 'undefined' || !window.fetch || !window.DOMParser) {
+            return;
+        }
+        var target;
+        try {
+            target = new URL(link.href, window.location.href);
+        } catch (e) {
+            return;
+        }
+        if (target.origin !== window.location.origin) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        loadHelp(target.href, link);
+    }, true);
 });
 

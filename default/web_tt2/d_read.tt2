@@ -85,6 +85,7 @@
 [% IF shared_doc.empty %]
     <p class="small-8 small-centered columns alert-box info text-center">[%|loc%]Empty folder[%END%]</p>
 [% ELSE %]
+    <div class="sympa-table-wrap">
     <table class="responsive listOfItems">
         <caption>[%|loc%]Listing of folder[%END%] [% shared_doc.name %]</caption>
         <tr>
@@ -329,101 +330,148 @@
             [%~ END %]
         [%~ END %]
     </table>
+    </div>
 [%~ END %]
 
 <br />
 [% IF expert_page ~%]
     [% IF shared_doc.may_edit ~%]
-        [% IF total_edit ~%]
-            <form method="post" action="[% path_cgi %]">
-                <fieldset>
-                    <h6>
-                        [% IF shared_doc.paths.size ~%]
-                            [%|loc(shared_doc.name)%]Create a new folder inside folder %1[%END%]
-                        [%~ ELSE ~%]
-                            [%|loc%]Create a new folder inside root folder[%END%]
-                        [%~ END %]
-                    </h6>
-                    <label for="name_dir">[%|loc%]Folder name[%END%]</label>
-                    <input id="name_dir" maxlength="30" type="text" name="new_name" />
+        <section class="sympa-section sympa-shared-create" aria-labelledby="shared-create-title">
+            <div class="sympa-section-head">
+                <h2 id="shared-create-title">
+                    <i class="fa fa-circle-plus" aria-hidden="true"></i>
+                    [%|loc%]Create and publish[%END%]
+                </h2>
+            </div>
 
-                    <input class="MainMenuLinks" type="submit"  value="[%|loc%]Create[%END%]" name="action_d_create_child" />
-                    <input type="hidden" name="previous_action" value="d_read" />
-                    <input type="hidden" name="list"            value="[% list %]" />
-                    <input type="hidden" name="path"            value="[% shared_doc.paths.join("/") %]" />
-                    <input type="hidden" name="type"            value="directory" />
-                    <input type="hidden" name="action"          value="d_create_child" />
-                </fieldset>
-            </form>
-        [%~ END %]
+            <div class="sympa-shared-create-grid">
+                [% IF total_edit ~%]
+                    <form class="sympa-shared-create-card" method="post" action="[% path_cgi %]">
+                        <fieldset>
+                            <h3>
+                                <i class="fa fa-folder-plus" aria-hidden="true"></i>
+                                <span>
+                                    [% IF shared_doc.paths.size ~%]
+                                        [%|loc(shared_doc.name)%]Create a new folder inside folder %1[%END%]
+                                    [%~ ELSE ~%]
+                                        [%|loc%]Create a new folder inside root folder[%END%]
+                                    [%~ END %]
+                                </span>
+                            </h3>
+                            <div class="sympa-field">
+                                <label for="name_dir">[%|loc%]Folder name[%END%]</label>
+                                <input id="name_dir" maxlength="30" type="text" name="new_name" />
+                            </div>
+                            <div class="sympa-form-actions">
+                                <input class="MainMenuLinks button" type="submit" value="[%|loc%]Create[%END%]" name="action_d_create_child" />
+                            </div>
+                            <input type="hidden" name="previous_action" value="d_read" />
+                            <input type="hidden" name="list"            value="[% list %]" />
+                            <input type="hidden" name="path"            value="[% shared_doc.paths.join("/") %]" />
+                            <input type="hidden" name="type"            value="directory" />
+                            <input type="hidden" name="action"          value="d_create_child" />
+                        </fieldset>
+                    </form>
+                [%~ END %]
 
-        <form method="post" action="[% path_cgi %]">
-            <fieldset>
-                <h6> [%|loc%]Create a new file[%END%]</h6>
-                <label for="name_file">[%|loc%]File name[%END%]</label>
-                <input id="name_file" maxlength="30" type="text" name="new_name" />
+                <form class="sympa-shared-create-card" method="post" action="[% path_cgi %]">
+                    <fieldset>
+                        <h3>
+                            <i class="fa fa-file-circle-plus" aria-hidden="true"></i>
+                            <span>[%|loc%]Create a new file[%END%]</span>
+                        </h3>
+                        <div class="sympa-field">
+                            <label for="name_file">[%|loc%]File name[%END%]</label>
+                            <input id="name_file" maxlength="30" type="text" name="new_name" />
+                        </div>
+                        <div class="sympa-form-actions">
+                            <input class="MainMenuLinks button" type="submit" value="[%|loc%]Create[%END%]" name="action_d_create_child" />
+                        </div>
+                        <input type="hidden" name="previous_action" value="d_read" />
+                        <input type="hidden" name="list"            value="[% list %]" />
+                        <input type="hidden" name="path"            value="[% shared_doc.paths.join("/") %]" />
+                        <input type="hidden" name="type"            value="file" />
+                        <input type="hidden" name="action"          value="d_create_child" />
+                    </fieldset>
+                </form>
 
-                <input class="MainMenuLinks" type="submit"  value="[%|loc%]Create[%END%]" name="action_d_create_child" />
-                <input type="hidden" name="previous_action" value="d_read" />
-                <input type="hidden" name="list"            value="[% list %]" />
-                <input type="hidden" name="path"            value="[% shared_doc.paths.join("/") %]" />
-                <input type="hidden" name="type"            value="file" />
-                <input type="hidden" name="action"          value="d_create_child" />
-            </fieldset>
-        </form>
+                <form class="sympa-shared-create-card" method="post" action="[% path_cgi %]">
+                    <fieldset>
+                        <h3>
+                            <i class="fa fa-link" aria-hidden="true"></i>
+                            <span>[%|loc%]Add a bookmark[%END%]</span>
+                        </h3>
+                        <div class="sympa-field">
+                            <label for="name_title">[%|loc%]title[%END%]</label>
+                            <input id="name_title" maxlength="100" size="25" type="text" name="new_name" />
+                        </div>
+                        <div class="sympa-field">
+                            <label for="url">[%|loc%]URL[%END%]</label>
+                            <input id="url" size="35" type="text" name="url" />
+                        </div>
+                        <div class="sympa-form-actions">
+                            <input class="MainMenuLinks button" type="submit" value="[%|loc%]Add[%END%]" name="action_d_create_child" />
+                        </div>
+                        <input type="hidden" name="previous_action" value="d_read" />
+                        <input type="hidden" name="list"            value="[% list %]" />
+                        <input type="hidden" name="path"            value="[% shared_doc.paths.join("/") %]" />
+                        <input type="hidden" name="type"            value="url" />
+                        <input type="hidden" name="action"          value="d_create_child" />
+                    </fieldset>
+                </form>
 
-        <form method="post" action="[% path_cgi %]">
-            <fieldset>
-                <h6>[%|loc%]Add a bookmark[%END%]</h6>
-                <label for="name_title">[%|loc%]title[%END%]</label>
-                <input id="name_title" maxlength="100" size="25" type="text" name="new_name" />
+                <form class="sympa-shared-create-card" method="post" action="[% path_cgi %]" enctype="multipart/form-data">
+                    <fieldset>
+                        <h3>
+                            <i class="fa fa-upload" aria-hidden="true"></i>
+                            <span>
+                                [% IF shared_doc.paths.size %]
+                                    [%|loc(shared_doc.name)%]Upload a file inside folder %1[%END%]
+                                [% ELSE %]
+                                    [%|loc%]Upload a file inside folder SHARED[%END%]
+                                [% END %]
+                            </span>
+                        </h3>
+                        <div class="sympa-field">
+                            <label for="uploaded_file">[%|loc%]Document[%END%]</label>
+                            <input id="uploaded_file" type="file" name="uploaded_file" />
+                        </div>
+                        <div class="sympa-form-actions">
+                            <input class="MainMenuLinks button" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_create_child" />
+                        </div>
+                        <input type="hidden" name="type" value="upload" />
+                        <input type="hidden" name="list" value="[% list %]" />
+                        <input type="hidden" name="path" value="[% shared_doc.paths.join("/") %]" />
+                    </fieldset>
+                </form>
 
-                <label for="url">[%|loc%]URL[%END%]</label>
-                <input id="url" size="35" type="text" name="url" />
-
-                <input class="MainMenuLinks" type="submit"  value="[%|loc%]Add[%END%]" name="action_d_create_child" />
-                <input type="hidden" name="previous_action" value="d_read" />
-                <input type="hidden" name="list"            value="[% list %]" />
-                <input type="hidden" name="path"            value="[% shared_doc.paths.join("/") %]" />
-                <input type="hidden" name="type"            value="url" />
-                <input type="hidden" name="action"          value="d_create_child" />
-            </fieldset>
-        </form>
-
-        <form method="post" action="[% path_cgi %]" enctype="multipart/form-data" >
-            <fieldset>
-                <h6>
-                    [% IF shared_doc.paths.size %]
-                        [%|loc(shared_doc.name)%]Upload a file inside folder %1[%END%]
-                    [% ELSE %]
-                        [%|loc%]Upload a file inside folder SHARED[%END%]
-                    [% END %]
-                </h6>
-                <input id="uploaded_file" type="file" name="uploaded_file"/>
-                <input class="MainMenuLinks" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_create_child" />
-                <input type="hidden" name="type" value="upload" />
-                <input type="hidden" name="list" value="[% list %]" />
-                <input type="hidden" name="path" value="[% shared_doc.paths.join("/") %]" />
-           </fieldset>
-        </form>
-
-        [% IF total_edit ~%]
-            <form method="post" action="[% path_cgi %]" enctype="multipart/form-data" >
-                <fieldset>
-                    <h6>
-                        [% IF shared_doc.paths.size ~%]
-                            [%|loc(shared_doc.name)%]Unzip a file inside the folder %1[%END%]
-                        [%~ ELSE ~%]
-                            [%|loc%]Unzip a file inside the folder SHARED[%END%]
-                        [%~ END %]
-                    </h6>
-                    <input id="uploaded_file" type="file" name="uploaded_file"/>
-                    <input class="MainMenuLinks" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_unzip" />
-                    <input type="hidden" name="list"           value="[% list %]" />
-                    <input type="hidden" name="path"           value="[% shared_doc.paths.join("/") %]" />
-                </fieldset>
-            </form>
-        [%~ END %]
+                [% IF total_edit ~%]
+                    <form class="sympa-shared-create-card" method="post" action="[% path_cgi %]" enctype="multipart/form-data">
+                        <fieldset>
+                            <h3>
+                                <i class="fa fa-file-zipper" aria-hidden="true"></i>
+                                <span>
+                                    [% IF shared_doc.paths.size ~%]
+                                        [%|loc(shared_doc.name)%]Unzip a file inside the folder %1[%END%]
+                                    [%~ ELSE ~%]
+                                        [%|loc%]Unzip a file inside the folder SHARED[%END%]
+                                    [%~ END %]
+                                </span>
+                            </h3>
+                            <div class="sympa-field">
+                                <label for="uploaded_archive">[%|loc%]Archive[%END%]</label>
+                                <input id="uploaded_archive" type="file" name="uploaded_file" />
+                            </div>
+                            <div class="sympa-form-actions">
+                                <input class="MainMenuLinks button" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_unzip" />
+                            </div>
+                            <input type="hidden" name="list"           value="[% list %]" />
+                            <input type="hidden" name="path"           value="[% shared_doc.paths.join("/") %]" />
+                        </fieldset>
+                    </form>
+                [%~ END %]
+            </div>
+        </section>
     [%~ END %]
 [%~ END %]
 

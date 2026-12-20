@@ -1,46 +1,94 @@
 <!-- get_inactive_lists.tt2 -->
+[% view_base_url = action | url_rel %]
 
 <h2>[%|loc%]View Lists sorted by Last Message Date[%END%]</h2>
-<table class="responsive table_style">
-    <caption>[%|loc%]Inactive Lists[%END%]</caption>
-    <tr class="color_light">
-        <th id="h_date">[%|loc%]Creation date[%END%]</th>
-        <th id="h_update">[%|loc%]Most recent message[%END%]</th>
-        <th id="h_name">[%|loc%]List name[%END%]</th>
-        <th id="h_subject">[%|loc%]Subject[%END%]</th>
-        <th id="h_subscribers">[%|loc%]Number of subscribers[%END%]</th>
-        <th id="h_messages">[%|loc%]Number of messages[%END%]</th>
-        <th id="h_scenario">[%|loc%]Send scenario[%END%]</th>
-        <th id="h_creator">[%|loc%]Creator[%END%]</th>
-        <th id="h_owners">[%|loc%]Owners[%END%]</th>
-        <th id="h_editors">[%|loc%]Moderators[%END%]</th>
-     </tr>
 
-    [% FOREACH list = inactive_lists %]
-        [% IF dark == '1' %]
-            <tr>[% SET dark = 0 %]
-        [% ELSE %]
-            <tr class="color0">[% SET dark = 1 %]
-        [% END %]
-                <td headers="h_date">[% list.creation_date_epoch | optdesc('unixtime') %]</td>
-                <td headers="h_update">
-                    [% IF list.last_message_epoch %]
-                        [% list.last_message_date %]
-                    [% ELSE %]
-                        <em>[%|loc%]none so far[%END%]</em>
-                    [% END %]
-                </td>
-                <td headers="h_name">
-                    <a href="[% 'admin' | url_rel([list.name]) %]">[% list.name %]</a>
-                </td>
-                <td headers="h_subject">[% list.subject %]</td>
-                <td headers="h_subscribers">[% list.subscribers_count %]</td>
-                <td headers="h_messages">[% list.msg_count %]</td>
-                <td headers="h_scenario">[% list.send_scenario %]</td>
-                <td headers="h_creator">[% list.creator %]</td>
-                <td headers="h_owners">[% list.owners %]</td>
-                <td headers="h_editors">[% list.editors %]</td>
-            </tr>
-    [% END %]
-</table>
+<div class="sympa-result-bar">
+    [% PROCESS list_view_switch.tt2 %]
+</div>
+
+[% IF inactive_lists.size ~%]
+    [% IF list_view_mode == 'table' ~%]
+        <div class="sympa-table-wrap">
+            <table class="listOfItems sympa-lists-table">
+                <caption class="show-for-sr">[%|loc%]Inactive Lists[%END%]</caption>
+                <thead>
+                    <tr>
+                        <th>[%|loc%]Creation date[%END%]</th>
+                        <th>[%|loc%]Most recent message[%END%]</th>
+                        <th>[%|loc%]List name[%END%]</th>
+                        <th>[%|loc%]Subject[%END%]</th>
+                        <th class="sympa-num">[%|loc%]Number of subscribers[%END%]</th>
+                        <th class="sympa-num">[%|loc%]Number of messages[%END%]</th>
+                        <th>[%|loc%]Send scenario[%END%]</th>
+                        <th>[%|loc%]Creator[%END%]</th>
+                        <th>[%|loc%]Owners[%END%]</th>
+                        <th>[%|loc%]Moderators[%END%]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    [% FOREACH list = inactive_lists ~%]
+                        <tr>
+                            <td>[% list.creation_date_epoch | optdesc('unixtime') %]</td>
+                            <td>
+                                [% IF list.last_message_epoch ~%]
+                                    [% list.last_message_date %]
+                                [%~ ELSE ~%]
+                                    <em>[%|loc%]none so far[%END%]</em>
+                                [%~ END ~%]
+                            </td>
+                            <td>
+                                <a class="sympa-table-title" href="[% 'admin' | url_rel([list.name]) %]">[% list.name %]</a>
+                            </td>
+                            <td>[% list.subject %]</td>
+                            <td class="sympa-num">[% list.subscribers_count %]</td>
+                            <td class="sympa-num">[% list.msg_count %]</td>
+                            <td>[% list.send_scenario %]</td>
+                            <td>[% list.creator %]</td>
+                            <td>[% list.owners %]</td>
+                            <td>[% list.editors %]</td>
+                        </tr>
+                    [% END ~%]
+                </tbody>
+            </table>
+        </div>
+    [%~ ELSE ~%]
+        <div class="sympa-list-grid">
+            [% FOREACH list = inactive_lists ~%]
+                <article class="sympa-list-card">
+                    <div class="sympa-list-card-head">
+                        <h3><a href="[% 'admin' | url_rel([list.name]) %]">[% list.name %]</a></h3>
+                    </div>
+                    <p class="sympa-list-card-subject">[% list.subject %]</p>
+                    <p class="sympa-list-card-meta">
+                        <span><i class="fa fa-users" aria-hidden="true"></i> [% list.subscribers_count %]</span>
+                        <span><i class="fa fa-envelope" aria-hidden="true"></i> [% list.msg_count %]</span>
+                        <span><i class="fa fa-calendar" aria-hidden="true"></i> [% list.creation_date_epoch | optdesc('unixtime') %]</span>
+                        <span>
+                            <i class="fa fa-clock" aria-hidden="true"></i>
+                            [% IF list.last_message_epoch ~%]
+                                [% list.last_message_date %]
+                            [%~ ELSE ~%]
+                                [%|loc%]none so far[%END%]
+                            [%~ END %]
+                        </span>
+                    </p>
+                    <p class="sympa-list-card-meta">
+                        <span>[%|loc%]Owners:[%END%] [% list.owners %]</span>
+                        <span>[%|loc%]Moderators:[%END%] [% list.editors %]</span>
+                    </p>
+                    <div class="sympa-list-card-actions">
+                        <a class="button small secondary" href="[% 'admin' | url_rel([list.name]) %]">[%|loc%]Admin[%END%]</a>
+                    </div>
+                </article>
+            [% END ~%]
+        </div>
+    [%~ END ~%]
+[%~ ELSE ~%]
+    <div class="sympa-empty-card">
+        <i class="fa fa-list" aria-hidden="true"></i>
+        <p>[%|loc%]No mailing list available.[%END%]</p>
+    </div>
+[%~ END %]
+
 <!-- end get_inactive_lists.tt2 -->

@@ -227,215 +227,6 @@
     </nav>
 [% END %]
 
-[% IF action == 'admin' || action_type == 'admin' || action == 'editfile' ~%]
-    <h2 class="show-for-medium">[%|loc%]Basic Operations[%END%]</h2>
-
-    <div class="title-bar" data-responsive-toggle="sympa-nav-bar" data-hide-for="medium">
-        <div class="title-bar-right">
-            <div class="title-bar-title" id="sympa-nav-bar-title">
-                <span>[%|loc%]Basic Operations[%END%]</span>
-            </div>
-            <a class="menu-icon" href="#" data-toggle="sympa-nav-bar"></a>
-        </div>
-    </div>
-
-    [% IF action == 'edit_list_request' || action == 'editfile' %]
-        [% SET class = 'active' %]
-    [% ELSE %]
-        [% SET class = '' %]
-    [% END %]
-
-    <nav class="top-bar" id="sympa-nav-bar"
-     role="navigation" aria-labelledby="sympa-nav-bar-title">
-        <menu class="top-bar-left">
-            <ul class="vertical medium-horizontal menu" data-responsive-menu="drilldown medium-dropdown">
-                <li id="lm-config" class="[% class %]">
-                    <a href="[% 'edit_list_request' | url_rel([list,'description']) %]">[%|loc%]Edit List Config[%END%]</a>
-                    <ul class="vertical menu">
-                        [% IF group == 'description' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'description']) %]#lm-config" >
-                                [%|loc%]List definition[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'sending' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'sending']) %]#lm-config" >
-                                [%|loc%]Sending/receiving setup[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'command' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'command']) %]#lm-config" >
-                                [%|loc%]Privileges[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'archives' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'archives']) %]#lm-config" >
-                                [%|loc%]Archives[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'bounces' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'bounces']) %]#lm-config" >
-                                [%|loc%]Bounces[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'data_source' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'data_source']) %]#lm-config" >
-                                [%|loc%]Data sources setup[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'dkim' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'dkim']) %]#lm-config" >
-                                [%|loc%]DKIM/DMARC/ARC[%END%]
-                            </a>
-                        </li>
-                        [% IF action == 'editfile' && selected_file == 'description_templates' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'editfile' | url_rel([list,'description_templates']) %]#lm-config">
-                                [%|loc%]List description/homepage[%END%]
-                            </a>
-                        </li>
-                        [% IF action == 'editfile' && selected_file == 'message_templates' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'editfile' | url_rel([list,'message_templates']) %]#lm-config">
-                                [%|loc%]Message templates[%END%]
-                            </a>
-                        </li>
-                        [% IF group == 'other' %]
-                            [% SET class = 'active' %]
-                        [% ELSE %]
-                            [% SET class = '' %]
-                        [% END %]
-                        <li class="[% class %]">
-                            <a href="[% 'edit_list_request' | url_rel([list,'other']) %]#lm-config" >
-                                [%|loc%]Miscellaneous[%END%]
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                [% IF is_owner ~%]
-                    [% IF action == 'review' %]
-                        [% SET class = 'active' %]
-                    [% ELSE %]
-                        [% SET class = '' %]
-                    [%END%]
-                    <li id="lm-users" class="[% class %]">
-                        <a href="#">
-                            [%|loc%]Users[%END%]
-                        </a>
-                        <ul class="vertical menu">
-                            <li [% IF page.match('^\d+$') %]class="active"[%END%]>
-                                <a href="[% 'review' | url_rel([list]) %]#lm-users" >
-                                    [%|loc%]Subscribers[%END%]
-                                </a>
-                            </li>
-                            <li [% IF page == 'owner' %]class="active"[%END%]>
-                                <a href="[% 'review' | url_rel([list,'owner']) %]#lm-users" >
-                                    [%|loc%]Owners[%END%]
-                                </a>
-                            </li>
-                            <li [% IF page == 'editor' %]class="active"[%END%]>
-                                <a href="[% 'review' | url_rel([list,'editor']) %]#lm-users" >
-                                    [%|loc%]Moderators[%END%]
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                [%~ END %]
-                [% IF conf.use_blocklist != 'none' %]
-                    [% IF action == 'blocklist' %]
-                        [% SET class = 'active' %]
-                    [% ELSE %]
-                        [% SET class = '' %]
-                    [% END %]
-                    <li id="lm-blocklist" class="[% class %]">
-                        <a href="[% 'blocklist' | url_rel([list]) %]#lm-blocklist" >
-                            [%|loc%]Blocklist[%END%]
-                        </a>
-                    </li>
-                [% END %]
-                [% IF is_archived %]
-                    [% IF action == 'arc_manage' %]
-                        [% SET class = 'active' %]
-                    [% ELSE %]
-                        [% SET class = '' %]
-                    [% END %]
-                    <li id="archives" class="[% class %]">
-                        <a href="[% 'arc_manage' | url_rel([list]) %]#lm-archives">
-                            [%|loc%]Manage Archives[%END%]
-                        </a>
-                    </li>
-                [% END %]
-                [% IF is_owner %]
-                    [% IF action == 'reviewbouncing' %]
-                        [% SET class = 'active' %]
-                    [% ELSE %]
-                        [% SET class = '' %]
-                    [% END %]
-                    <li id="lm-bounces" class="[% class %]">
-                        <a href="[% 'reviewbouncing' | url_rel([list]) %]#lm-bounces">
-                            [%|loc%]Bounces[%END%]
-                        </a>
-                    </li>
-                [% END %]
-                [% IF is_priv || is_listmaster %]
-                    [% IF action == 'viewlogs' %]
-                        [% SET class = 'active' %]
-                    [% ELSE %]
-                        [% SET class = '' %]
-                    [% END %]
-                    <li id="lm-logs" class="[% class %]">
-                        <a href="[% 'viewlogs' | url_rel([list]) %]#lm-logs" >
-                            [%|loc%]Logs[%END%]
-                        </a>
-                    </li>
-                [% END %]
-            </ul>
-        </menu>
-    </nav>
-[% END %]
-
 [% IF action == 'compose_mail' %]
     <h2 class="show-for-medium">
         [% IF subaction == "html_news_letter" ~%]
@@ -515,15 +306,32 @@
         <menu class="top-bar-left">
             <ul class="vertical medium-horizontal menu" data-responsive-menu="drilldown medium-dropdown">
                 <li class="[% UNLESS expert_page %]active not-click[%END%]">
-                    <a href="[% 'd_read' | url_rel([list,shared_doc.paths_d],{type=>'directory',previous_action=>'d_read',show_user_page=>'1'}) %]">
-                        <i class="fa fa-user "></i> [%|loc%]User mode[%END%]
-                    </a>
+                    [% IF expert_page %]
+                        <a href="[% 'd_read' | url_rel([list,shared_doc.paths_d],{type=>'directory',previous_action=>'d_read',show_user_page=>'1'}) %]">
+                            <i class="fa fa-user "></i> [%|loc%]User mode[%END%]
+                        </a>
+                    [% ELSE %]
+                        <a aria-current="page">
+                            <i class="fa fa-user "></i> [%|loc%]User mode[%END%]
+                        </a>
+                    [% END %]
                 </li>
                 [%IF 0%]<li class="divider" role="separator"></li>[%END%]
                 <li class="[% IF expert_page %]active not-click[%END%]">
-                    <a href="[% 'd_read' | url_rel([list,shared_doc.paths_d],{type=>'directory',previous_action=>'d_read',show_expert_page=>'1'}) %]">
-                        <i class="fa fa-cogs"></i> [%|loc%]Expert mode[%END%]
-                    </a>
+                    [% IF expert_page %]
+                        <a aria-current="page">
+                            <i class="fa fa-cogs"></i> [%|loc%]Expert mode[%END%]
+                        </a>
+                    [% ELSIF has_dir_rights %]
+                        <a href="[% 'd_read' | url_rel([list,shared_doc.paths_d],{type=>'directory',previous_action=>'d_read',show_expert_page=>'1'}) %]">
+                            <i class="fa fa-cogs"></i> [%|loc%]Expert mode[%END%]
+                        </a>
+                    [% ELSE %]
+                        <a aria-disabled="true" class="sympa-mode-disabled"
+                           title="[%|loc%]Expert mode is available only with edit rights on this folder.[%END%]">
+                            <i class="fa fa-cogs"></i> [%|loc%]Expert mode[%END%]
+                        </a>
+                    [% END %]
                 </li>
             </ul>
         </menu>

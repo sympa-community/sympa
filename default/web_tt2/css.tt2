@@ -154,11 +154,8 @@ table {
 /****/
 
 
-/* Proportional fonts */
-* {
-    font-family: sans-serif;
-    font-size: 1em;
-}
+/* Proportional fonts: typography is now set by the redesign layer below
+   (body.theme-proposal) instead of the previous global `*` reset. */
 
 body {
     font-family: sans-serif;
@@ -2121,3 +2118,5491 @@ select[multiple] option {
 [%# End Accessibility %]
 
 [%# end css.tt2 %]
+
+/* ==========================================================================
+   Sympa UX/UI redesign layer (issue #2102) — « Clair & calme »
+   Design tokens mapped on the 16 historical colors (skinsedit).
+   Legacy rules above are kept for templates not migrated yet.
+   ========================================================================== */
+:root {
+  --sympa-raw-0: [% color_0 %];
+  --sympa-raw-1: [% color_1 %];
+  --sympa-raw-2: [% color_2 %];
+  --sympa-raw-3: [% color_3 %];
+  --sympa-raw-4: [% color_4 %];
+  --sympa-raw-5: [% color_5 %];
+  --sympa-raw-6: [% color_6 %];
+  --sympa-raw-7: [% color_7 %];
+  --sympa-raw-8: [% color_8 %];
+  --sympa-raw-9: [% color_9 %];
+  --sympa-raw-10: [% color_10 %];
+  --sympa-raw-11: [% color_11 %];
+  --sympa-raw-12: [% color_12 %];
+  --sympa-raw-13: [% color_13 %];
+  --sympa-raw-14: [% color_14 %];
+  --sympa-raw-15: [% color_15 %];
+}
+
+/* ==========================================================================
+   Sympa — proposition de thème « Clair & calme » (1er jet)
+   Feuille chargée uniquement dans la démo lorsque le thème « Proposition »
+   est actif. Elle s'appuie sur Foundation 6.4.2 (déjà chargé) pour la grille
+   et les comportements (menu responsive, onglets, miniColors).
+   Organisation : tokens → base → mise en page → en-tête → barre latérale →
+   contenu → composants → accueil → aide → responsive.
+   ========================================================================== */
+
+/* 1. Tokens -------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --sympa-color-bg: var(--sympa-raw-0, #f7f7f7);
+  --sympa-color-surface: var(--sympa-raw-7, #ffffff);
+  --sympa-color-surface-muted: var(--sympa-raw-8, #f2f6f9);
+  --sympa-color-border: #dce3ea;
+  --sympa-color-border-subtle: #e9eef3;
+  --sympa-color-border-control: #8796a8;
+
+  /* Texte */
+  --sympa-color-text: var(--sympa-raw-1, #222222);
+  --sympa-color-text-muted: #566273;
+
+  /* Marque et actions (mappées sur les couleurs historiques) */
+  --sympa-color-primary: var(--sympa-raw-2, #004b94);
+  --sympa-color-primary-hover: var(--sympa-raw-6, #005ab2);
+  --sympa-color-primary-contrast: #ffffff;
+  --sympa-color-primary-soft: var(--sympa-raw-8, #f2f6f9);
+  --sympa-color-accent: var(--sympa-raw-5, #0090e9);
+
+  /* États */
+  --sympa-color-success: #146c43;
+  --sympa-color-success-soft: #e7f5ee;
+  --sympa-color-success-border: #b7dfc8;
+  --sympa-color-warning: #8a5300;
+  --sympa-color-warning-soft: #fff4e0;
+  --sympa-color-warning-border: #f0d29a;
+  --sympa-color-danger: var(--sympa-raw-10, #983222);
+  --sympa-color-danger-soft: var(--sympa-raw-12, #ffe7e7);
+  --sympa-color-danger-border: #e7b1a8;
+  --sympa-color-focus: var(--sympa-raw-6, #005ab2);
+
+  /* Pavés d'actions de la fiche liste — palette sémantique adoucie
+     (fonds pastel, textes foncés contrastés ≥ 6.9:1, bordures assorties) */
+  --sympa-color-tile-members: #eaf2fb;
+  --sympa-color-tile-members-text: #0b3d75;
+  --sympa-color-tile-members-border: #c3d7ee;
+  --sympa-color-tile-subscribe: #e8f5ee;
+  --sympa-color-tile-subscribe-text: #14532d;
+  --sympa-color-tile-subscribe-border: #b9dcc6;
+  --sympa-color-tile-unsubscribe: #fdeeee;
+  --sympa-color-tile-unsubscribe-text: #8a2424;
+  --sympa-color-tile-unsubscribe-border: #efc2c2;
+  --sympa-color-tile-moderate: #fff4e0;
+  --sympa-color-tile-moderate-text: #7a4500;
+  --sympa-color-tile-moderate-border: #f0d29a;
+  --sympa-color-tile-blocklist: #eef1f7;
+  --sympa-color-tile-blocklist-text: #334155;
+  --sympa-color-tile-blocklist-border: #ced6e3;
+  --sympa-color-tile-errors: #fdf0e6;
+  --sympa-color-tile-errors-text: #8a3b12;
+  --sympa-color-tile-errors-border: #f0c9ac;
+
+  /* Typographie */
+  --sympa-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", Arial, sans-serif;
+  --sympa-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sympa-text-xs: 0.78rem;
+  --sympa-text-sm: 0.875rem;
+  --sympa-text-md: 1rem;
+  --sympa-text-lg: 1.2rem;
+  --sympa-text-xl: 1.4rem;
+  --sympa-text-2xl: 1.85rem;
+
+  /* Espacement (base 4) */
+  --sympa-space-1: 0.25rem;
+  --sympa-space-2: 0.5rem;
+  --sympa-space-3: 0.75rem;
+  --sympa-space-4: 1rem;
+  --sympa-space-6: 1.5rem;
+  --sympa-space-8: 2rem;
+
+  /* Formes, ombres, mouvement */
+  --sympa-radius-sm: 6px;
+  --sympa-radius-md: 10px;
+  --sympa-radius-lg: 14px;
+  --sympa-radius-pill: 999px;
+  --sympa-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.06);
+  --sympa-shadow-md: 0 10px 28px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.06);
+  --sympa-transition-fast: 140ms ease;
+
+  /* Mise en page */
+  --sympa-container: 1120px;
+  --sympa-sidebar-width: 250px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* 2. Base ---------------------------------------------------------------- */
+body.theme-proposal {
+  margin: 0;
+  font-family: var(--sympa-font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.theme-proposal a {
+  color: var(--sympa-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+body.theme-proposal a:hover {
+  color: var(--sympa-color-primary-hover);
+}
+
+body.theme-proposal :focus-visible {
+  outline: 3px solid var(--sympa-color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+body.theme-proposal h1,
+body.theme-proposal h2,
+body.theme-proposal h3,
+body.theme-proposal h4,
+body.theme-proposal h5,
+body.theme-proposal h6 {
+  color: var(--sympa-color-text);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+}
+
+body.theme-proposal code,
+body.theme-proposal pre {
+  font-family: var(--sympa-font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-proposal *,
+  body.theme-proposal *::before,
+  body.theme-proposal *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 3. Mise en page -------------------------------------------------------- */
+body.theme-proposal {
+  display: grid;
+  grid-template-columns: minmax(1rem, 1fr) minmax(0, var(--sympa-container)) minmax(1rem, 1fr);
+  grid-template-rows: auto auto 1fr auto auto;
+  min-height: 100vh;
+}
+body.theme-proposal.has-list {
+  grid-template-columns: minmax(1rem, 1fr) minmax(210px, var(--sympa-sidebar-width)) minmax(0, 850px) minmax(1rem, 1fr);
+  column-gap: 1.5rem;
+}
+
+body.theme-proposal .demo-bar { grid-column: 1 / -1; grid-row: 1; }
+body.theme-proposal header { grid-column: 1 / -1; grid-row: 2; }
+body.theme-proposal main#content-inner,
+body.theme-proposal main.home { grid-column: 2; grid-row: 3; }
+body.theme-proposal.has-list > aside { grid-column: 2; grid-row: 3; }
+body.theme-proposal.has-list main#content-inner { grid-column: 3; }
+body.theme-proposal .home-submenu { grid-column: 2; grid-row: 4; }
+body.theme-proposal footer { grid-column: 1 / -1; grid-row: 5; }
+
+/* Éléments hors flux de la grille */
+body.theme-proposal #top { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+body.theme-proposal #loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  background: rgb(255 255 255 / 0.72);
+}
+body.theme-proposal #loadingText {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sympa-color-primary);
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-pill);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal .scroll-top-wrapper {
+  position: fixed;
+  inset-inline-end: 1.25rem;
+  inset-block-end: 1.25rem;
+  z-index: 1300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--sympa-color-primary-contrast);
+  background: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-md);
+  cursor: pointer;
+}
+body.theme-proposal .scroll-top-wrapper.show { display: inline-flex; }
+body.theme-proposal .scroll-top-inner .fa-2x { font-size: 1.15rem; }
+
+body.theme-proposal .sympa-skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  inset-block-start: 0.5rem;
+  z-index: 2000;
+  padding: 0.55rem 0.9rem;
+  font-weight: 700;
+  color: var(--sympa-color-primary);
+  background: var(--sympa-color-surface);
+  border: 2px solid var(--sympa-color-primary);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal .sympa-skip-link:focus { inset-inline-start: 0.5rem; }
+
+body.theme-proposal .sympa-noscript {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  color: var(--sympa-color-warning);
+  background: var(--sympa-color-warning-soft);
+  border-bottom: 1px solid var(--sympa-color-warning-border);
+  font-size: var(--sympa-text-sm);
+  text-align: center;
+}
+
+/* 4. En-tête ------------------------------------------------------------- */
+body.theme-proposal header {
+  background: var(--sympa-color-surface);
+  border-bottom: 1px solid var(--sympa-color-border);
+}
+
+body.theme-proposal header .top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1240px;
+  min-height: 4rem;
+  margin-inline: auto;
+  padding: 0.35rem 1.25rem;
+  background: transparent;
+}
+body.theme-proposal header .top-bar::before,
+body.theme-proposal header .top-bar::after {
+  display: none;
+}
+body.theme-proposal header .top-bar ul {
+  background: transparent;
+}
+body.theme-proposal header .top-bar-left {
+  flex: 0 0 auto;
+  float: none;
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+body.theme-proposal header .top-bar-left .name {
+  display: flex;
+  align-items: center;
+}
+body.theme-proposal header .top-bar-left a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  border: 0;
+}
+body.theme-proposal header .top-bar-left img {
+  display: block;
+  height: 2.4rem;
+  width: auto;
+}
+body.theme-proposal header .top-bar-right {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  float: none;
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+body.theme-proposal header .top-bar-right > ul.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: transparent;
+}
+body.theme-proposal header .menu > li > a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.92rem;
+  font-weight: 550;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--sympa-transition-fast), color var(--sympa-transition-fast);
+}
+body.theme-proposal header .menu > li > a:hover,
+body.theme-proposal header .menu > li > a:focus {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-text);
+}
+body.theme-proposal header .menu > li.active > a {
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+}
+body.theme-proposal header .menu > li > a .fa,
+body.theme-proposal header .menu > li > a .fas,
+body.theme-proposal header .menu > li > a .far {
+  font-size: 0.88em;
+  opacity: 0.8;
+}
+body.theme-proposal header .menu > li.is-dropdown-submenu-parent > a::after {
+  border-color: currentColor transparent transparent;
+  opacity: 0.6;
+  margin-inline-start: 0.15rem;
+}
+
+/* Sous-menus (Foundation dropdown / drilldown) */
+body.theme-proposal .is-dropdown-submenu {
+  min-width: 232px;
+  padding: 0.4rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: var(--sympa-shadow-md);
+  z-index: 1500;
+}
+body.theme-proposal .is-dropdown-submenu li {
+  width: 100%;
+}
+body.theme-proposal .is-dropdown-submenu a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: normal;
+}
+body.theme-proposal .is-dropdown-submenu a:hover,
+body.theme-proposal .is-dropdown-submenu a:focus {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .is-dropdown-submenu .active > a {
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 600;
+}
+body.theme-proposal .is-dropdown-submenu .fa,
+body.theme-proposal .is-dropdown-submenu .fas,
+body.theme-proposal .is-dropdown-submenu .far {
+  width: 1.1rem;
+  text-align: center;
+  opacity: 0.75;
+}
+
+/* Barres de titre (bascule mobile Foundation) */
+body.theme-proposal .title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface);
+  border: 0;
+  border-radius: 0;
+}
+body.theme-proposal .title-bar::before,
+body.theme-proposal .title-bar::after { display: none; }
+body.theme-proposal footer + .title-bar,
+body.theme-proposal header > .title-bar {
+  border-bottom: 1px solid var(--sympa-color-border);
+}
+body.theme-proposal .title-bar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  float: none;
+  text-align: end;
+}
+body.theme-proposal .title-bar-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal .title-bar .menu-text {
+  display: inline-flex;
+  align-items: center;
+}
+body.theme-proposal .title-bar .menu-text img {
+  height: 2rem;
+  width: auto;
+}
+body.theme-proposal .menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  background: var(--sympa-color-surface);
+}
+body.theme-proposal .menu-icon::after {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 1rem;
+  height: 2px;
+  margin-block-start: -4px;
+  margin-inline-start: -0.5rem;
+  background: var(--sympa-color-text);
+  box-shadow: 0 6px 0 var(--sympa-color-text), 0 -6px 0 var(--sympa-color-text);
+}
+body.theme-proposal .menu-icon:hover::after {
+  background: var(--sympa-color-primary);
+  box-shadow: 0 6px 0 var(--sympa-color-primary), 0 -6px 0 var(--sympa-color-primary);
+}
+
+/* Le titre de page est porté par le contenu (h1 de contexte ou h2 de page) :
+   on masque le h1 générique de l'en-tête pour éviter les doublons. */
+body.theme-proposal header > h1,
+body.theme-proposal header > h1.row,
+body.theme-proposal header > h1.columns {
+  display: none;
+}
+body.theme-proposal header .top-bar { border-bottom: 0; }
+
+/* 5. Barre latérale de liste --------------------------------------------- */
+body.theme-proposal.no-list > aside,
+body.theme-proposal.is-home > aside { display: none; }
+
+body.theme-proposal.has-list > aside.medium-3.columns {
+  float: none;
+  width: auto;
+  padding: 0;
+  margin-top: 1.75rem;
+  align-self: start;
+  font-size: 0.94rem;
+}
+body.theme-proposal.has-list > aside > .title-bar {
+  display: flex;
+  margin-top: 1rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal.has-list > aside nav#sympa-sub-bar {
+  position: sticky;
+  inset-block-start: 1rem;
+  padding: 0.75rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal aside menu {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+body.theme-proposal aside nav#sympa-sub-bar > menu {
+  display: block;
+  width: 100%;
+}
+body.theme-proposal aside ul.menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: transparent;
+}
+body.theme-proposal aside ul.menu .menu {
+  margin: 0.1rem 0 0.35rem 0.45rem;
+  padding-inline-start: 0.55rem;
+  border-inline-start: 2px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal aside ul.menu li {
+  width: 100%;
+}
+body.theme-proposal aside ul.menu li > a {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background var(--sympa-transition-fast), color var(--sympa-transition-fast);
+}
+body.theme-proposal aside ul.menu li > a:hover,
+body.theme-proposal aside ul.menu li > a:focus {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal aside ul.menu li.active > a {
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+}
+body.theme-proposal aside ul.menu .menu li > a {
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+  padding-block: 0.38rem;
+}
+body.theme-proposal aside ul.menu .menu li.active > a {
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal aside .menu_title {
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal aside .menu_title label {
+  display: block;
+  margin: 0;
+  padding: 0.65rem 0.6rem 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal aside li.role {
+  margin-bottom: 0.35rem;
+}
+body.theme-proposal aside li.role > span {
+  display: block;
+  padding: 0.65rem 0.7rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal aside li.role .fa-user {
+  color: var(--sympa-color-primary);
+  margin-inline-end: 0.25rem;
+}
+body.theme-proposal aside li.role .fa-star,
+body.theme-proposal aside li.role .far.fa-star {
+  margin-inline-end: 0.15rem;
+}
+body.theme-proposal aside li.nolink > span {
+  display: block;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal aside li.nolink > span a {
+  display: inline;
+  padding: 0;
+  margin-inline-start: 0.15rem;
+  color: var(--sympa-color-text-muted);
+  text-decoration: none;
+}
+body.theme-proposal aside li.nolink > span a:hover,
+body.theme-proposal aside li.nolink > span a:focus {
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal aside li.menuInactive2 > span {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.9rem;
+  color: var(--sympa-color-text-muted);
+  opacity: 0.65;
+}
+body.theme-proposal aside .menu li.divider {
+  height: 0;
+  margin: 0.4rem 0.35rem;
+  border: 0;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal aside form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.theme-proposal aside .menu button.MainMenuLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: start;
+  color: var(--sympa-color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--sympa-radius-sm);
+  cursor: pointer;
+}
+body.theme-proposal aside .menu button.MainMenuLinks:hover,
+body.theme-proposal aside .menu button.MainMenuLinks:focus {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+
+/* 6. Contenu principal --------------------------------------------------- */
+body.theme-proposal main#content-inner,
+body.theme-proposal main.home {
+  float: none;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  margin: 1.75rem 0 2.5rem;
+  padding: 1.75rem 2rem 2.25rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  box-shadow: var(--sympa-shadow-sm);
+  clear: none;
+}
+body.theme-proposal main.home {
+  margin-bottom: 1rem;
+  padding: 2rem 2.25rem;
+}
+body.theme-proposal main::before,
+body.theme-proposal main::after { display: none; }
+
+/* Titre de contexte de liste */
+body.theme-proposal main#content-inner > h1 {
+  margin: 0 0 0.25rem;
+  padding-top: 0;
+  font-size: clamp(1.4rem, 1.15rem + 1vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main#content-inner > h1 + p {
+  margin: 0 0 1.25rem;
+  font-size: 0.94rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main#content-inner > h1 + p b {
+  color: var(--sympa-color-text);
+  font-weight: 600;
+}
+
+/* Titres et texte du contenu */
+body.theme-proposal main#content-inner > h2:first-of-type:not(.show-for-medium) {
+  margin-top: 0;
+}
+body.theme-proposal main h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.6rem;
+  padding: 0;
+  font-size: var(--sympa-text-xl);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+body.theme-proposal main h3 {
+  margin: 1.4rem 0 0.5rem;
+  padding: 0;
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+body.theme-proposal main h4 {
+  margin: 1.1rem 0 0.4rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+body.theme-proposal main h2 .fa,
+body.theme-proposal main h2 .fas,
+body.theme-proposal main h2 .far {
+  color: var(--sympa-color-primary);
+  font-size: 0.9em;
+}
+body.theme-proposal main p {
+  margin: 0 0 0.85rem;
+}
+body.theme-proposal main ul:not([class]),
+body.theme-proposal main ol:not([class]) {
+  margin: 0 0 0.9rem 1.25rem;
+  padding: 0;
+}
+body.theme-proposal main ul:not([class]) li,
+body.theme-proposal main ol:not([class]) li {
+  margin-bottom: 0.25rem;
+}
+body.theme-proposal main hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main pre {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+body.theme-proposal main code {
+  padding: 0.1rem 0.35rem;
+  font-size: 0.86em;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+  border-radius: 4px;
+}
+body.theme-proposal main .openInNewWindow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sympa-color-text-muted);
+  text-decoration: none;
+}
+body.theme-proposal main .openInNewWindow:hover { color: var(--sympa-color-primary); }
+
+/* Sous-navigation contextuelle (nav.tt2) */
+body.theme-proposal main > h2.show-for-medium {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main > .title-bar[data-responsive-toggle="sympa-nav-bar"] {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal nav#sympa-nav-bar.top-bar {
+  display: block;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 1.25rem;
+  padding: 0.25rem;
+  line-height: normal;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal nav#sympa-nav-bar.top-bar::before,
+body.theme-proposal nav#sympa-nav-bar.top-bar::after { display: none; }
+body.theme-proposal nav#sympa-nav-bar .top-bar-left {
+  float: none;
+  width: auto;
+}
+body.theme-proposal nav#sympa-nav-bar > menu {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+body.theme-proposal nav#sympa-nav-bar > menu > ul.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: transparent;
+}
+body.theme-proposal nav#sympa-nav-bar .menu > li,
+body.theme-proposal nav#sympa-nav-bar .menu > li > a,
+body.theme-proposal nav#sympa-nav-bar .menu > li > a:not(.button) {
+  background-color: transparent;
+}
+body.theme-proposal nav#sympa-nav-bar .menu > li > a {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.88rem;
+  font-weight: 550;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+body.theme-proposal nav#sympa-nav-bar .menu > li > a:hover,
+body.theme-proposal nav#sympa-nav-bar .menu > li > a:focus {
+  background-color: var(--sympa-color-surface) !important;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal nav#sympa-nav-bar .menu > li.active > a {
+  background-color: var(--sympa-color-surface) !important;
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal nav#sympa-nav-bar .menu > li > a[aria-current="page"] { cursor: default; }
+body.theme-proposal nav#sympa-nav-bar .menu > li > a[aria-disabled="true"] {
+  color: var(--sympa-color-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+body.theme-proposal nav#sympa-nav-bar .menu > li.active,
+body.theme-proposal nav#sympa-nav-bar .menu > li.active > a {
+  line-height: 1.3;
+}
+body.theme-proposal nav#sympa-nav-bar .menu ul.menu {
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: var(--sympa-shadow-md);
+}
+body.theme-proposal nav#sympa-nav-bar .menu ul.menu > li > a {
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--sympa-radius-sm);
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+body.theme-proposal nav#sympa-nav-bar .is-dropdown-submenu {
+  background: var(--sympa-color-surface);
+}
+
+/* Notices */
+body.theme-proposal #ephemeralMsg {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0 0 1rem;
+  padding: 0;
+  font-size: inherit;
+  text-align: left;
+  background: transparent;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+body.theme-proposal main.home-page #ephemeralMsg {
+  margin: 1rem 1rem 0;
+}
+body.theme-proposal main.home-page #ephemeralMsg:empty {
+  display: none;
+}
+
+/* 7. Composants ---------------------------------------------------------- */
+/* Alertes / notices */
+body.theme-proposal .alert-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: none;
+}
+body.theme-proposal .alert-box p { margin: 0; padding: 0; }
+body.theme-proposal .alert-box > i,
+body.theme-proposal .alert-box > .fa,
+body.theme-proposal .alert-box > .fas,
+body.theme-proposal .alert-box > .far {
+  flex: 0 0 auto;
+  margin-top: 0.2rem;
+  font-size: 1rem;
+}
+body.theme-proposal .alert-box.info {
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-border);
+}
+body.theme-proposal .alert-box.info > i,
+body.theme-proposal .alert-box.info > .far { color: var(--sympa-color-primary); }
+body.theme-proposal .alert-box.success {
+  background: var(--sympa-color-success-soft);
+  border-color: var(--sympa-color-success-border);
+}
+body.theme-proposal .alert-box.success > i { color: var(--sympa-color-success); }
+body.theme-proposal .alert-box.warning {
+  background: var(--sympa-color-warning-soft);
+  border-color: var(--sympa-color-warning-border);
+}
+body.theme-proposal .alert-box.warning > i { color: var(--sympa-color-warning); }
+body.theme-proposal .alert-box.alert,
+body.theme-proposal .alert-box.error {
+  background: var(--sympa-color-danger-soft);
+  border-color: var(--sympa-color-danger-border);
+}
+body.theme-proposal .alert-box.alert > i,
+body.theme-proposal .alert-box.error > i { color: var(--sympa-color-danger); }
+body.theme-proposal .alert-box a {
+  font-weight: 600;
+}
+
+/* Encarts */
+body.theme-proposal .callout {
+  margin: 0 0 1.1rem;
+  padding: 1rem 1.1rem;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: none;
+}
+body.theme-proposal .callout.secondary {
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-border-subtle);
+}
+body.theme-proposal .callout > :first-child { margin-top: 0; }
+body.theme-proposal .callout > :last-child { margin-bottom: 0; }
+body.theme-proposal .callout h3,
+body.theme-proposal .callout h4 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+/* Badges / étiquettes */
+body.theme-proposal .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+  border-radius: var(--sympa-radius-pill);
+  white-space: nowrap;
+}
+body.theme-proposal .label.secondary {
+  color: var(--sympa-color-text-muted);
+  background: #e9eef4;
+}
+body.theme-proposal .label.success {
+  color: var(--sympa-color-success);
+  background: var(--sympa-color-success-soft);
+}
+body.theme-proposal .label.warning {
+  color: var(--sympa-color-warning);
+  background: var(--sympa-color-warning-soft);
+}
+body.theme-proposal .label.alert {
+  color: var(--sympa-color-danger);
+  background: var(--sympa-color-danger-soft);
+}
+
+/* Boutons */
+body.theme-proposal main .button,
+body.theme-proposal main button,
+body.theme-proposal main input[type="submit"],
+body.theme-proposal main input[type="button"],
+body.theme-proposal main input[type="reset"],
+body.theme-proposal main .MainMenuLinks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  color: var(--sympa-color-primary-contrast);
+  background: var(--sympa-color-primary);
+  border: 1px solid var(--sympa-color-primary);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background var(--sympa-transition-fast), border-color var(--sympa-transition-fast), color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main .button:hover,
+body.theme-proposal main button:hover,
+body.theme-proposal main input[type="submit"]:hover,
+body.theme-proposal main input[type="button"]:hover,
+body.theme-proposal main input[type="reset"]:hover,
+body.theme-proposal main .MainMenuLinks:hover {
+  color: var(--sympa-color-primary-contrast);
+  background: var(--sympa-color-primary-hover);
+  border-color: var(--sympa-color-primary-hover);
+}
+body.theme-proposal main .button.secondary,
+body.theme-proposal main input.button.secondary,
+body.theme-proposal main .button.clear {
+  color: var(--sympa-color-primary);
+  background: var(--sympa-color-surface);
+  border-color: var(--sympa-color-border-control);
+}
+body.theme-proposal main .button.secondary:hover,
+body.theme-proposal main input.button.secondary:hover,
+body.theme-proposal main .button.clear:hover {
+  color: var(--sympa-color-primary-hover);
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-primary);
+}
+body.theme-proposal main .button.alert,
+body.theme-proposal main input.button.alert {
+  color: #ffffff;
+  background: var(--sympa-color-danger);
+  border-color: var(--sympa-color-danger);
+}
+body.theme-proposal main .button.alert:hover,
+body.theme-proposal main input.button.alert:hover {
+  background: #7f2a1c;
+  border-color: #7f2a1c;
+}
+body.theme-proposal main .button.tiny,
+body.theme-proposal main input.button.tiny {
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  border-radius: var(--sympa-radius-sm);
+}
+body.theme-proposal main .button.small,
+body.theme-proposal main input.button.small {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.86rem;
+}
+body.theme-proposal main a.button { text-decoration: none; }
+
+/* Formulaires */
+body.theme-proposal main form {
+  margin: 0 0 1.1rem;
+  padding: 0;
+}
+body.theme-proposal main form[name="myform"] {
+  padding: 0;
+}
+body.theme-proposal main form > fieldset {
+  display: block;
+  max-width: 46rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+body.theme-proposal main fieldset legend {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main form label {
+  display: block;
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main form label:first-child { margin-top: 0; }
+body.theme-proposal main form fieldset > .MainMenuLinks,
+body.theme-proposal main form fieldset > input[type="submit"],
+body.theme-proposal main form fieldset > input[type="button"] {
+  margin-inline-end: 0.4rem;
+  margin-top: 0.3rem;
+}
+body.theme-proposal main form fieldset > a {
+  margin-inline-start: 0.3rem;
+}
+body.theme-proposal main input:not([type]),
+body.theme-proposal main input[type="text"],
+body.theme-proposal main input[type="email"],
+body.theme-proposal main input[type="password"],
+body.theme-proposal main input[type="search"],
+body.theme-proposal main input[type="number"],
+body.theme-proposal main input[type="date"],
+body.theme-proposal main input[type="url"],
+body.theme-proposal main select,
+body.theme-proposal main textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.5rem;
+  margin: 0 0 0.2rem;
+  padding: 0.5rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--sympa-color-text);
+  background-color: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border-control);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: none;
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main select {
+  padding-inline-end: 2rem;
+}
+body.theme-proposal main textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+body.theme-proposal main input:not([type]):focus,
+body.theme-proposal main input[type="text"]:focus,
+body.theme-proposal main input[type="email"]:focus,
+body.theme-proposal main input[type="password"]:focus,
+body.theme-proposal main input[type="search"]:focus,
+body.theme-proposal main input[type="number"]:focus,
+body.theme-proposal main input[type="date"]:focus,
+body.theme-proposal main input[type="url"]:focus,
+body.theme-proposal main select:focus,
+body.theme-proposal main textarea:focus {
+  outline: 2px solid var(--sympa-color-primary);
+  outline-offset: 1px;
+  border-color: var(--sympa-color-primary);
+}
+body.theme-proposal main input[type="checkbox"],
+body.theme-proposal main input[type="radio"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--sympa-color-primary);
+}
+body.theme-proposal main form .row > div:has(> input.fadeIfChecked) {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.5rem;
+}
+body.theme-proposal main form input.fadeIfChecked {
+  flex: 0 0 auto;
+  margin: 0;
+  vertical-align: middle;
+}
+body.theme-proposal main form input.fadeIfChecked + label {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+}
+body.theme-proposal main input[readonly],
+body.theme-proposal main input[disabled],
+body.theme-proposal main select[disabled],
+body.theme-proposal main textarea[disabled] {
+  color: var(--sympa-color-text-muted);
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-border);
+  cursor: not-allowed;
+}
+body.theme-proposal main form .demo-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+body.theme-proposal main form .demo-check label {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+body.theme-proposal main .demo-search-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.75rem;
+}
+body.theme-proposal main .demo-search-inline input[type="search"],
+body.theme-proposal main .demo-search-inline input[type="email"],
+body.theme-proposal main .demo-search-inline input[type="text"] {
+  flex: 1 1 220px;
+  width: auto;
+  max-width: 420px;
+  margin: 0;
+}
+body.theme-proposal main .demo-search-inline .button,
+body.theme-proposal main .demo-search-inline .MainMenuLinks,
+body.theme-proposal main .demo-search-inline input[type="submit"] {
+  margin: 0;
+  width: auto;
+}
+body.theme-proposal main .demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+body.theme-proposal main .demo-toolbar > * { margin: 0; }
+body.theme-proposal main .demo-inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0.35rem 0 0;
+}
+body.theme-proposal main .demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+body.theme-proposal main .demo-actions > * { margin: 0; }
+body.theme-proposal main .demo-op {
+  margin: 0.8rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .demo-op p {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+}
+
+/* Aide contextuelle */
+body.theme-proposal main .demo-help {
+  margin: 0.55rem 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+  background: var(--sympa-color-surface-muted);
+  border: 0;
+  border-inline-start: 3px solid var(--sympa-color-border);
+  border-radius: 0 var(--sympa-radius-sm) var(--sympa-radius-sm) 0;
+}
+body.theme-proposal .demo-muted {
+  color: var(--sympa-color-text-muted);
+}
+
+/* Tableaux */
+body.theme-proposal .sympa-table-wrap {
+  margin: 0.6rem 0 0.4rem;
+  max-width: 100%;
+  overflow-x: auto;
+  contain: paint;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal table.listOfItems {
+  width: 100%;
+  min-width: 560px;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  background: transparent;
+}
+body.theme-proposal table.listOfItems thead {
+  background: var(--sympa-color-surface-muted);
+}
+body.theme-proposal table.listOfItems th {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: start;
+  color: var(--sympa-color-text-muted);
+  background: transparent;
+  border-bottom: 1px solid var(--sympa-color-border);
+  white-space: nowrap;
+}
+body.theme-proposal table.listOfItems td {
+  padding: 0.68rem 0.85rem;
+  vertical-align: top;
+  text-align: start;
+  color: var(--sympa-color-text);
+  background: transparent;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal table.listOfItems td.sympa-email-cell,
+body.theme-proposal table.listOfItems td.sympa-email-cell a {
+  white-space: nowrap;
+}
+body.theme-proposal table.listOfItems td[headers="h_domain"] {
+  white-space: nowrap;
+}
+body.theme-proposal table.listOfItems .sympa-avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+body.theme-proposal table.listOfItems .sympa-email-badge {
+  display: inline-block;
+  margin-inline-start: 0.45rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+body.theme-proposal main table.listOfItems .sympa-num {
+  text-align: right;
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-moderation-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-moderation-options {
+  margin: 0 0 0.75rem;
+}
+body.theme-proposal main .sympa-moderation-options .sympa-inline-check {
+  margin-bottom: 0.4rem;
+}
+body.theme-proposal main .sympa-moderation-template {
+  max-width: 32rem;
+  margin-top: 0.5rem;
+}
+body.theme-proposal main .sympa-radio-cards.sympa-pending-choices {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
+body.theme-proposal main .sympa-radio-cards.sympa-pending-choices label.sympa-radio-card {
+  flex: 1 1 14rem;
+  align-items: center;
+  padding: 0.7rem 0.85rem;
+}
+body.theme-proposal main .sympa-radio-cards.sympa-pending-choices label.sympa-radio-card input[type="radio"] {
+  margin: 0;
+}
+body.theme-proposal main .sympa-radio-cards.sympa-pending-choices label.sympa-radio-card input[type="radio"] {
+  margin-top: 0;
+}
+body.theme-proposal main .sympa-pending-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+body.theme-proposal main .sympa-pending-actions .sympa-inline-check {
+  margin: 0;
+}
+body.theme-proposal main .sympa-inline-check input[type="radio"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+body.theme-proposal table.listOfItems tbody tr:last-child td {
+  border-bottom: 0;
+}
+body.theme-proposal table.listOfItems tbody tr:nth-child(even) {
+  background: #fbfcfd;
+}
+body.theme-proposal table.listOfItems tbody tr:hover {
+  background: var(--sympa-color-surface-muted);
+}
+body.theme-proposal table.listOfItems a {
+  text-decoration: none;
+  font-weight: 550;
+}
+body.theme-proposal table.listOfItems a:hover {
+  text-decoration: underline;
+}
+body.theme-proposal table.listOfItems .label {
+  white-space: nowrap;
+}
+
+/* Listes de définitions */
+body.theme-proposal .demo-dl {
+  display: grid;
+  grid-template-columns: minmax(120px, 36%) minmax(0, 1fr);
+  gap: 0.3rem 0.8rem;
+  margin: 0.35rem 0;
+}
+body.theme-proposal .demo-dl dt {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal .demo-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* États vides */
+body.theme-proposal .demo-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem 1.1rem;
+  font-size: 0.94rem;
+  color: var(--sympa-color-text-muted);
+  background: #fbfcfd;
+  border: 1px dashed var(--sympa-color-border-control);
+  border-radius: var(--sympa-radius-md);
+}
+
+/* Onglets internes */
+body.theme-proposal main .demo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0 0 0.35rem;
+  list-style: none;
+  background: transparent;
+  border-bottom: 1px solid var(--sympa-color-border);
+}
+body.theme-proposal main .demo-tabs li {
+  width: auto;
+}
+body.theme-proposal main .demo-tabs li > a {
+  display: block;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: var(--sympa-color-text-muted);
+  text-decoration: none;
+  border-radius: var(--sympa-radius-sm) var(--sympa-radius-sm) 0 0;
+}
+body.theme-proposal main .demo-tabs li > a:hover {
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+}
+body.theme-proposal main .demo-tabs li.active > a {
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+  background: var(--sympa-color-primary-soft);
+  box-shadow: inset 0 -2px 0 var(--sympa-color-primary);
+}
+body.theme-proposal main ul.tabs {
+  border-bottom: 1px solid var(--sympa-color-border);
+}
+body.theme-proposal main ul.tabs .tabs-title > a {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: var(--sympa-color-text-muted);
+  border-radius: var(--sympa-radius-sm) var(--sympa-radius-sm) 0 0;
+}
+body.theme-proposal main ul.tabs .tabs-title > a:hover {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main ul.tabs .tabs-title.is-active > a {
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+  background: var(--sympa-color-primary-soft);
+}
+
+/* Filtres en pastilles */
+body.theme-proposal main .demo-chips .button,
+body.theme-proposal main .demo-group-chips .button {
+  margin: 0.15rem 0.2rem 0.15rem 0;
+  min-height: 2.1rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  border-radius: var(--sympa-radius-pill);
+}
+body.theme-proposal main .demo-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  margin: 0.6rem 0 1rem;
+}
+
+/* Fil d'Ariane, documents, messages */
+body.theme-proposal main .demo-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.6rem 0 1rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+  background: var(--sympa-color-surface-muted);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .demo-breadcrumb a {
+  text-decoration: none;
+  font-weight: 550;
+}
+body.theme-proposal main .demo-breadcrumb a:hover { text-decoration: underline; }
+body.theme-proposal main .demo-file-content,
+body.theme-proposal main pre.sympa-message-body {
+  margin: 0.4rem 0 1.2rem;
+  padding: 1rem 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--sympa-font-mono);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  max-height: none;
+}
+body.theme-proposal main pre.sympa-message-body {
+  font-family: var(--sympa-font-sans);
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+body.theme-proposal main article.doc {
+  margin-bottom: 1rem;
+}
+
+/* Statistiques */
+body.theme-proposal .demo-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 1.5rem;
+}
+body.theme-proposal .demo-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal .demo-kpi-num {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .demo-kpi-label {
+  font-size: 0.8rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal .demo-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  height: 200px;
+  margin: 0.6rem 0 1.5rem;
+  padding: 1rem 1.1rem 0.7rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal .demo-chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  height: 100%;
+  font-size: 0.76rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal .demo-chart-bar {
+  width: 68%;
+  max-width: 44px;
+  min-height: 4px;
+  background: linear-gradient(180deg, var(--sympa-color-accent), var(--sympa-color-primary));
+  border-radius: var(--sympa-radius-sm) var(--sympa-radius-sm) 0 0;
+}
+body.theme-proposal .demo-chart-col small {
+  font-size: 0.72rem;
+  color: var(--sympa-color-text-muted);
+}
+
+/* Listes de listes / catégories / admin */
+body.theme-proposal main .listenum {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main ul.listenum {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+body.theme-proposal main li.listenum {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main li.listenum:hover {
+  border-color: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal main li.listenum > a {
+  font-weight: 650;
+  text-decoration: none;
+}
+body.theme-proposal main li.listenum > a:hover { text-decoration: underline; }
+body.theme-proposal main p.listenum {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .highlighted {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main h4.letter {
+  margin: 1.25rem 0 0.6rem;
+  padding-bottom: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sympa-color-text-muted);
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main ul.demo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main ul.demo-cards li {
+  margin: 0;
+}
+body.theme-proposal main ul.demo-cards a {
+  display: block;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--sympa-color-text);
+  text-decoration: none;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main ul.demo-cards a:hover {
+  color: var(--sympa-color-primary);
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-surface);
+}
+body.theme-proposal main ul.demo-cards a strong { font-weight: 650; }
+body.theme-proposal main ul.demo-admin-list {
+  margin: 0 0 1.25rem 1.1rem;
+  padding: 0;
+}
+body.theme-proposal main ul.demo-admin-list li {
+  margin-bottom: 0.55rem;
+}
+body.theme-proposal main ul.fa-ul {
+  margin-left: 1.4em;
+}
+body.theme-proposal main ul.fa-ul .fa-li { color: var(--sympa-color-primary); }
+body.theme-proposal main .item_list > p {
+  margin-bottom: 0.75rem;
+}
+body.theme-proposal main .demo-swatch {
+  width: 24px;
+  height: 24px;
+  margin: 2px;
+  border-radius: var(--sympa-radius-sm);
+  border: 1px solid rgb(0 0 0 / 0.18);
+}
+body.theme-proposal main .demo-swatches { line-height: 2; }
+
+/* 8. Accueil ------------------------------------------------------------- */
+body.theme-proposal main.home h1 {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+body.theme-proposal main.home h2 {
+  margin: 1.4rem 0 0.45rem;
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+body.theme-proposal main.home p {
+  max-width: 70ch;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main.home .demo-callout {
+  max-width: 70ch;
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  font-size: 0.92rem;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+
+body.theme-proposal .home-submenu {
+  margin: 0 0 2.5rem;
+  padding: 0;
+  background: transparent;
+  min-height: 0;
+}
+body.theme-proposal .home-submenu ul.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 260px));
+  justify-content: start;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  list-style: none;
+}
+body.theme-proposal .home-submenu ul.row::before,
+body.theme-proposal .home-submenu ul.row::after { display: none; }
+body.theme-proposal .home-submenu ul.row > li {
+  display: block;
+  float: none;
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+body.theme-proposal .home-submenu li a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 10rem;
+  padding: 1.4rem 1rem;
+  font-size: 0.98rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  box-shadow: var(--sympa-shadow-sm);
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast), transform var(--sympa-transition-fast), color var(--sympa-transition-fast);
+}
+body.theme-proposal .home-submenu li a:hover,
+body.theme-proposal .home-submenu li a:focus-visible {
+  color: var(--sympa-color-primary);
+  border-color: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-md);
+  transform: translateY(-2px);
+}
+body.theme-proposal .home-submenu .fa-stack {
+  font-size: 2.1em;
+  width: 2.5em;
+  height: 2em;
+  line-height: 2em;
+}
+body.theme-proposal .home-submenu .fa-stack .fa-circle {
+  color: var(--sympa-color-primary-soft);
+}
+body.theme-proposal .home-submenu .fa-stack .fa-envelope,
+body.theme-proposal .home-submenu .fa-stack .fa-plus,
+body.theme-proposal .home-submenu .fa-stack .fa-search {
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .home-submenu .fa-stack .fa-envelope,
+body.theme-proposal .home-submenu .fa-stack .fa-plus,
+body.theme-proposal .home-submenu .fa-stack .fa-search { font-size: 0.52em; }
+
+/* 9. Pied de page et aide ------------------------------------------------- */
+body.theme-proposal footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1.25rem 1rem;
+  font-size: 0.84rem;
+  color: var(--sympa-color-text-muted);
+  background: var(--sympa-color-surface);
+  border-top: 1px solid var(--sympa-color-border);
+}
+body.theme-proposal footer img {
+  width: 18px;
+  height: 18px;
+}
+body.theme-proposal footer a {
+  color: var(--sympa-color-text-muted);
+  text-decoration: none;
+}
+body.theme-proposal footer a:hover { color: var(--sympa-color-primary); text-decoration: underline; }
+body.theme-proposal .demo-footer-note { color: var(--sympa-color-text-muted); }
+
+body.theme-proposal.nomenu-page {
+  display: block;
+  min-height: 0;
+  padding: 1.5rem;
+  background: var(--sympa-color-surface);
+}
+body.theme-proposal .nomenu {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+body.theme-proposal .nomenu-back {
+  margin-bottom: 1rem;
+  font-size: 0.86rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal .nomenu-back a { font-weight: 600; }
+body.theme-proposal .nomenu article.doc h2 {
+  font-size: 1.4rem;
+  margin: 0 0 0.8rem;
+}
+body.theme-proposal .nomenu article.doc h3 {
+  font-size: 1.08rem;
+  margin: 1.2rem 0 0.5rem;
+}
+body.theme-proposal .nomenu article.doc p { margin: 0 0 0.8rem; }
+body.theme-proposal .nomenu article.doc ul { margin: 0 0 0.9rem 1.25rem; padding: 0; }
+
+/* 10. Responsive --------------------------------------------------------- */
+@media screen and (max-width: 63.9375em) {
+  body.theme-proposal {
+    display: block;
+  }
+  body.theme-proposal main#content-inner,
+  body.theme-proposal main.home,
+  body.theme-proposal.has-list main#content-inner {
+    width: auto;
+    max-width: none;
+    margin: 1rem 1rem 1.75rem;
+  }
+  body.theme-proposal main.home {
+    margin-bottom: 1rem;
+  }
+  body.theme-proposal.has-list > aside {
+    float: none;
+    width: auto;
+    margin: 1rem 1rem 0;
+    padding: 0;
+  }
+  body.theme-proposal.has-list > aside > .title-bar { margin-top: 0; }
+  body.theme-proposal.has-list > aside nav#sympa-sub-bar {
+    position: static;
+    margin-top: 0;
+  }
+  body.theme-proposal.has-list > aside > .title-bar + nav#sympa-sub-bar {
+    margin-top: 0.5rem;
+  }
+  body.theme-proposal .home-submenu {
+    margin: 0 1rem 1.75rem;
+  }
+  body.theme-proposal footer {
+    margin-top: 0;
+  }
+}
+
+@media screen and (max-width: 39.9375em) {
+  body.theme-proposal main#content-inner,
+  body.theme-proposal main.home,
+  body.theme-proposal.has-list main#content-inner {
+    margin: 0.75rem 0.75rem 1.5rem;
+    padding: 1.25rem 1.1rem 1.6rem;
+    border-radius: var(--sympa-radius-md);
+  }
+  body.theme-proposal.has-list > aside {
+    margin: 0.75rem 0.75rem 0;
+  }
+  body.theme-proposal .home-submenu {
+    margin: 0 0.75rem 1.5rem;
+  }
+  body.theme-proposal header .top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.35rem 1rem 0.85rem;
+  }
+  body.theme-proposal header .top-bar-right {
+    justify-content: stretch;
+  }
+  body.theme-proposal header .top-bar-right > ul.menu {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.1rem;
+  }
+  body.theme-proposal header .menu > li > a {
+    justify-content: flex-start;
+    white-space: normal;
+    padding: 0.6rem 0.7rem;
+    font-size: 0.95rem;
+  }
+  body.theme-proposal header ul.menu .menu {
+    margin: 0.1rem 0 0.35rem 0.55rem;
+    padding-inline-start: 0.55rem;
+    border-inline-start: 2px solid var(--sympa-color-border-subtle);
+  }
+  body.theme-proposal nav#sympa-nav-bar.top-bar {
+    padding: 0.25rem;
+  }
+  body.theme-proposal nav#sympa-nav-bar > menu > ul.menu {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body.theme-proposal nav#sympa-nav-bar .menu > li > a {
+    justify-content: flex-start;
+    white-space: normal;
+    padding: 0.5rem 0.65rem;
+  }
+  body.theme-proposal main #ephemeralMsg,
+  body.theme-proposal main .row {
+    margin-inline: 0;
+  }
+  body.theme-proposal main .demo-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  body.theme-proposal main .demo-dl dd { margin-bottom: 0.4rem; }
+  body.theme-proposal main .button,
+  body.theme-proposal main button,
+  body.theme-proposal main input[type="submit"],
+  body.theme-proposal main input[type="button"],
+  body.theme-proposal main .MainMenuLinks {
+    min-height: 2.75rem;
+  }
+  body.theme-proposal .demo-bar {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.76rem;
+  }
+  body.theme-proposal .demo-bar select {
+    max-width: 100%;
+  }
+  body.theme-proposal .demo-role-form,
+  body.theme-proposal .demo-theme-form {
+    max-width: 100%;
+  }
+  body.theme-proposal .demo-bar .demo-link {
+    overflow-wrap: anywhere;
+  }
+  body.theme-proposal .home-submenu ul.row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.theme-proposal .home-submenu li a {
+    min-height: 7.5rem;
+    padding: 1rem;
+  }
+}
+
+/* 11. Contraste élevé ---------------------------------------------------- */
+@media (forced-colors: active) {
+  body.theme-proposal .button,
+  body.theme-proposal main button,
+  body.theme-proposal main input[type="submit"],
+  body.theme-proposal main input[type="button"],
+  body.theme-proposal .MainMenuLinks {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+  }
+  body.theme-proposal .label,
+  body.theme-proposal .alert-box,
+  body.theme-proposal .callout,
+  body.theme-proposal main#content-inner,
+  body.theme-proposal main.home {
+    border: 1px solid CanvasText;
+  }
+}
+
+
+/* ==========================================================================
+   Sympa — refonte UX (objets, disposition, logique d'affichage)
+   Complète theme.css : coquille applicative à un seul niveau de navigation,
+   espace de travail de liste (en-tête d'identité + onglets), tableaux de bord
+   par rôle, catalogue en cartes, files de modération, panneau de paramètres.
+   ========================================================================== */
+
+/* 1. Coquille générale ---------------------------------------------------- */
+body.theme-proposal {
+  display: block;
+  min-height: 100vh;
+  background: var(--sympa-color-bg);
+}
+body.theme-proposal .demo-bar {
+  position: static;
+}
+body.theme-proposal main#content-inner {
+  width: calc(100% - 2rem);
+  max-width: 1160px;
+  margin: 1.5rem auto 2.75rem;
+  padding: 1.65rem 2rem 2.1rem;
+}
+body.theme-proposal main#content-inner.sympa-workspace {
+  padding-top: 1.35rem;
+}
+body.theme-proposal main#content-inner.home-page {
+  width: calc(100% - 2rem);
+  max-width: 1160px;
+  margin: 1.5rem auto 2.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* 2. En-tête global ------------------------------------------------------- */
+body.theme-proposal header.sympa-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: var(--sympa-color-surface);
+  border-bottom: 1px solid var(--sympa-color-border);
+}
+body.theme-proposal header.sympa-header .top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  max-width: 1280px;
+  min-height: 4rem;
+  margin: 0 auto;
+  padding: 0.4rem 1rem;
+  background: transparent;
+}
+body.theme-proposal .sympa-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 0 0 auto;
+  text-decoration: none;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal .sympa-brand img {
+  display: block;
+  height: 2.25rem;
+  width: auto;
+}
+body.theme-proposal .sympa-brand-name {
+  font-size: 1.18rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .sympa-main-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+body.theme-proposal .sympa-main-nav ul.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: transparent;
+}
+body.theme-proposal .sympa-main-nav li {
+  float: none;
+  width: auto;
+}
+body.theme-proposal .sympa-main-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.88rem;
+  font-weight: 550;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--sympa-transition-fast), color var(--sympa-transition-fast);
+}
+body.theme-proposal .sympa-main-nav a:hover,
+body.theme-proposal .sympa-main-nav a:focus {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-text);
+}
+body.theme-proposal .sympa-main-nav a.is-active {
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+}
+body.theme-proposal .sympa-main-nav a .fa,
+body.theme-proposal .sympa-main-nav a .fas,
+body.theme-proposal .sympa-main-nav a .far {
+  font-size: 0.86em;
+  opacity: 0.85;
+}
+body.theme-proposal .sympa-main-nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.32rem;
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-primary);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+body.theme-proposal .sympa-account-zone {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+body.theme-proposal .sympa-account-zone > .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.3rem;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  border-radius: var(--sympa-radius-md);
+  border: 1px solid var(--sympa-color-border-control);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .sympa-account-zone > .button:hover {
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-primary);
+  color: var(--sympa-color-primary-hover);
+}
+
+/* Menu de compte (details/summary natif, sans dépendance JS) */
+body.theme-proposal .sympa-account { position: relative; }
+body.theme-proposal .sympa-account > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.6rem 0.28rem 0.35rem;
+  list-style: none;
+  cursor: pointer;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-pill);
+  color: var(--sympa-color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+body.theme-proposal .sympa-account > summary::-webkit-details-marker { display: none; }
+body.theme-proposal .sympa-account > summary:hover { background: var(--sympa-color-surface-muted); }
+body.theme-proposal .sympa-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+body.theme-proposal .sympa-account-caret { font-size: 0.7rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal .sympa-menu-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 0.45rem);
+  z-index: 950;
+  min-width: 245px;
+  max-width: calc(100vw - 1rem);
+  padding: 0.45rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: var(--sympa-shadow-md);
+}
+body.theme-proposal .sympa-menu-panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.5rem 0.6rem 0.6rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal .sympa-menu-panel-head strong { font-size: 0.9rem; }
+body.theme-proposal .sympa-menu-panel-head span { font-size: 0.8rem; color: var(--sympa-color-text-muted); overflow-wrap: anywhere; }
+body.theme-proposal .sympa-menu-panel a,
+body.theme-proposal .sympa-menu-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  margin: 0;
+  border: 0;
+  border-radius: var(--sympa-radius-sm);
+  background: transparent;
+  color: var(--sympa-color-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+body.theme-proposal .sympa-menu-panel a:hover,
+body.theme-proposal .sympa-menu-button:hover {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .sympa-menu-panel form { margin: 0; }
+body.theme-proposal .sympa-menu-panel .fa { width: 1.05rem; text-align: center; opacity: 0.75; }
+
+/* 3. En-têtes de page et sections ---------------------------------------- */
+body.theme-proposal main .sympa-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+}
+body.theme-proposal main .sympa-page-title {
+  margin: 0;
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-page-subtitle {
+  margin: 0.35rem 0 0;
+  max-width: 70ch;
+  font-size: 0.96rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-page-actions .button,
+body.theme-proposal main .sympa-page-actions form { margin: 0; }
+
+/* Titre des écrans hérités de pages.js (sans pageHead) */
+body.theme-proposal main.sympa-page .sympa-page-body:not(:has(.sympa-page-head)) > h2:first-of-type {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0;
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+body.theme-proposal main .sympa-workspace-body > h2:first-of-type { margin-top: 0; }
+
+body.theme-proposal main .sympa-workspace-body { padding-top: 1.2rem; }
+body.theme-proposal main .sympa-section { margin: 0 0 1.9rem; }
+body.theme-proposal main .sympa-section:last-child { margin-bottom: 0; }
+body.theme-proposal main .sympa-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.8rem;
+}
+body.theme-proposal main .sympa-section-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+body.theme-proposal main .sympa-section-head > a {
+  font-size: 0.87rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-section-head > a:hover { text-decoration: underline; }
+body.theme-proposal main .sympa-section-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-section-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-section-actions form { margin: 0; }
+
+body.theme-proposal main .sympa-callout-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  font-size: 0.9rem;
+}
+body.theme-proposal main .sympa-callout-row p { margin: 0; }
+body.theme-proposal main .sympa-callout-row > i { margin-top: 0.18rem; color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-callout-row--warning {
+  background: var(--sympa-color-warning-soft);
+  border-color: var(--sympa-color-warning-border);
+}
+body.theme-proposal main .sympa-callout-row--warning > i { color: var(--sympa-color-warning); }
+
+/* 4. Badges --------------------------------------------------------------- */
+body.theme-proposal .sympa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--sympa-radius-pill);
+  background: #edf1f5;
+  color: var(--sympa-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+body.theme-proposal .sympa-badge--success { background: var(--sympa-color-success-soft); color: var(--sympa-color-success); }
+body.theme-proposal .sympa-badge--warning { background: var(--sympa-color-warning-soft); color: var(--sympa-color-warning); }
+body.theme-proposal .sympa-badge--danger { background: var(--sympa-color-danger-soft); color: var(--sympa-color-danger); }
+body.theme-proposal .sympa-badge--primary,
+body.theme-proposal .sympa-badge--info { background: var(--sympa-color-primary-soft); color: var(--sympa-color-primary); }
+body.theme-proposal .sympa-badge--neutral { background: #edf1f5; color: var(--sympa-color-text-muted); }
+body.theme-proposal .sympa-badge--outline {
+  background: transparent;
+  border: 1px solid var(--sympa-color-border-control);
+  color: var(--sympa-color-text-muted);
+}
+
+/* 5. Espace de liste (en-tête + onglets) ---------------------------------- */
+body.theme-proposal main .sympa-list-hero { padding: 0; margin: 0; }
+body.theme-proposal main .sympa-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.7rem;
+  font-size: 0.84rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-breadcrumb a {
+  color: var(--sympa-color-text-muted);
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-breadcrumb a:hover { color: var(--sympa-color-primary); text-decoration: underline; }
+body.theme-proposal main .sympa-list-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+body.theme-proposal main .sympa-list-identity { flex: 1 1 420px; min-width: 0; }
+body.theme-proposal main .sympa-list-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+}
+body.theme-proposal main .sympa-list-title-line h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--sympa-color-text);
+  overflow-wrap: anywhere;
+}
+body.theme-proposal main .sympa-list-subject {
+  margin: 0.35rem 0;
+  font-size: 1.02rem;
+  font-weight: 550;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0.25rem 0 0.35rem;
+  font-size: 0.86rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-list-meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
+body.theme-proposal main .sympa-list-meta i { opacity: 0.75; }
+body.theme-proposal main .sympa-membership {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-success-soft);
+  color: var(--sympa-color-success);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+body.theme-proposal main .sympa-membership a { color: inherit; font-weight: 650; }
+body.theme-proposal main .sympa-membership--warning { background: var(--sympa-color-warning-soft); color: var(--sympa-color-warning); }
+body.theme-proposal main .sympa-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-list-actions .button { margin: 0; }
+
+body.theme-proposal main .sympa-list-tabs { margin: 1.1rem 0 0; border-bottom: 1px solid var(--sympa-color-border); }
+body.theme-proposal main .sympa-queue-tabs { margin: 0 0 1.1rem; border-bottom: 1px solid var(--sympa-color-border-subtle); }
+body.theme-proposal main .sympa-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main .sympa-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.68rem;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--sympa-radius-sm) var(--sympa-radius-sm) 0 0;
+  color: var(--sympa-color-text-muted);
+  font-size: 0.88rem;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-tab:hover { background: var(--sympa-color-surface-muted); color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-tab.is-active {
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+  border-bottom-color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-tab .fa { font-size: 0.86em; opacity: 0.8; }
+body.theme-proposal main .sympa-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.32rem;
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-primary);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+body.theme-proposal main .sympa-tab-menu { position: relative; }
+body.theme-proposal main .sympa-tab-dropdown > summary.sympa-tab {
+  list-style: none;
+  cursor: pointer;
+}
+body.theme-proposal main .sympa-tab-dropdown > summary.sympa-tab::-webkit-details-marker { display: none; }
+body.theme-proposal main .sympa-tab-caret {
+  font-size: 0.68em !important;
+  transition: transform var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-tab-dropdown[open] .sympa-tab-caret { transform: rotate(180deg); }
+body.theme-proposal main .sympa-tab-submenu {
+  position: absolute;
+  top: calc(100% + 1px);
+  inset-inline-start: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 250px;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  box-shadow: var(--sympa-shadow-md);
+}
+body.theme-proposal main .sympa-tab-subitem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text);
+  font-size: 0.88rem;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-tab-subitem:hover {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-tab-subitem.is-active {
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-tab-subitem > i { width: 1rem; text-align: center; opacity: 0.8; }
+body.theme-proposal main .sympa-tab-subitem .sympa-tab-count { margin-inline-start: auto; }
+body.theme-proposal main .sympa-tabs--subtle { gap: 0.1rem; }
+body.theme-proposal main .sympa-tabs--subtle .sympa-tab { padding: 0.48rem 0.75rem; border-bottom-width: 2px; font-size: 0.86rem; }
+
+/* 6. Accueil / tableau de bord -------------------------------------------- */
+body.theme-proposal main.home-page { display: flex; flex-direction: column; gap: 1.5rem; }
+body.theme-proposal main .sympa-home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 1.75rem;
+  padding: 2rem 2.2rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal main .sympa-home-hero-text { flex: 1 1 420px; min-width: 0; }
+body.theme-proposal main .sympa-eyebrow {
+  margin: 0 0 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-home-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.35rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-home-hero p {
+  margin: 0 0 1rem;
+  max-width: 62ch;
+  font-size: 1.02rem;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-home-hero-art {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-size: 2.8rem;
+}
+body.theme-proposal main .sympa-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+body.theme-proposal main .sympa-hero-actions .button { margin: 0; }
+
+body.theme-proposal main .sympa-hero-search,
+body.theme-proposal main .sympa-search-form {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  max-width: 640px;
+}
+body.theme-proposal main .sympa-hero-search fieldset,
+body.theme-proposal main .sympa-search-form > fieldset {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.theme-proposal main .sympa-hero-search input[type="search"],
+body.theme-proposal main .sympa-search-form input[type="search"],
+body.theme-proposal main .sympa-search-form input[type="email"] {
+  flex: 1 1 220px;
+  width: auto;
+  max-width: 440px;
+  margin: 0;
+  padding-inline-start: 2.2rem;
+}
+body.theme-proposal main .sympa-hero-search > fieldset > i,
+body.theme-proposal main .sympa-search-form > i,
+body.theme-proposal main .sympa-search-form > fieldset > i {
+  position: absolute;
+  inset-inline-start: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+body.theme-proposal main .sympa-hero-search button,
+body.theme-proposal main .sympa-search-form button { margin: 0; }
+body.theme-proposal main .sympa-search-form--compact { max-width: none; flex: 1 1 auto; }
+body.theme-proposal main .sympa-search-form--compact input[type="search"],
+body.theme-proposal main .sympa-search-form--compact input[type="email"] {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: none;
+}
+
+body.theme-proposal main .sympa-home-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 1.5rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-home-columns .sympa-section { margin: 0; }
+body.theme-proposal main .sympa-info-panel {
+  padding: 1.2rem 1.3rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal main .sympa-info-panel h2 { margin: 0 0 0.8rem; font-size: 1.02rem; font-weight: 650; }
+body.theme-proposal main .sympa-steps {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+body.theme-proposal main .sympa-steps li { display: flex; gap: 0.65rem; align-items: flex-start; }
+body.theme-proposal main .sympa-step-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+body.theme-proposal main .sympa-steps strong { display: block; font-size: 0.9rem; font-weight: 650; color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-steps p { margin: 0.1rem 0 0; font-size: 0.83rem; color: var(--sympa-color-text-muted); line-height: 1.45; }
+
+/* Cartes de liste */
+body.theme-proposal main .sympa-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 1rem;
+}
+body.theme-proposal main .sympa-list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.95rem 1rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-list-card:hover {
+  border-color: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal main .sympa-list-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-list-card-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+body.theme-proposal main .sympa-list-card-head h3 a { color: var(--sympa-color-text); text-decoration: none; }
+body.theme-proposal main .sympa-list-card-head h3 a:hover { color: var(--sympa-color-primary); text-decoration: underline; }
+body.theme-proposal main .sympa-list-card-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; }
+body.theme-proposal main .sympa-list-card-subject { margin: 0; font-size: 0.9rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-list-card-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.theme-proposal main .sympa-list-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-list-card-meta span { display: inline-flex; align-items: center; gap: 0.28rem; }
+body.theme-proposal main .sympa-list-card-tasks { color: var(--sympa-color-warning); font-weight: 600; }
+body.theme-proposal main .sympa-list-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+body.theme-proposal main .sympa-list-card-actions .button { margin: 0; }
+
+/* Cartes « à traiter » */
+body.theme-proposal main .sympa-task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
+  gap: 0.7rem;
+}
+body.theme-proposal main .sympa-task-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text);
+  text-decoration: none;
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-task-card:hover {
+  border-color: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-sm);
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-task-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-task-body { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+body.theme-proposal main .sympa-task-body strong { font-size: 0.92rem; font-weight: 650; color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-task-body span { font-size: 0.8rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-task-arrow { font-size: 0.72rem; color: var(--sympa-color-text-muted); }
+
+body.theme-proposal main .sympa-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--sympa-color-text-muted);
+  background: var(--sympa-color-surface);
+  border: 1px dashed var(--sympa-color-border-control);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-empty-card > i { font-size: 1.6rem; color: var(--sympa-color-primary); opacity: 0.8; }
+body.theme-proposal main .sympa-empty-card p { margin: 0; }
+
+/* 7. Catalogue des listes -------------------------------------------------- */
+body.theme-proposal main .sympa-catalogue-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 0 0.9rem;
+}
+body.theme-proposal main .sympa-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+body.theme-proposal main .sympa-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-chip:hover { border-color: var(--sympa-color-primary); color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-chip.is-active {
+  background: var(--sympa-color-primary);
+  border-color: var(--sympa-color-primary);
+  color: #ffffff;
+}
+body.theme-proposal main .sympa-result-line {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(225px, 100%), 1fr));
+  gap: 0.9rem;
+}
+body.theme-proposal main .sympa-category-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.05rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text);
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-category-card:hover { border-color: var(--sympa-color-primary); background: var(--sympa-color-surface); }
+body.theme-proposal main .sympa-category-count {
+  align-self: flex-start;
+  min-width: 1.6rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+body.theme-proposal main .sympa-category-card strong { font-size: 0.98rem; font-weight: 650; }
+body.theme-proposal main .sympa-category-card > a:first-child {
+  color: var(--sympa-color-text);
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-category-card > a:first-child:hover {
+  color: var(--sympa-color-primary);
+  text-decoration: underline;
+}
+body.theme-proposal main .sympa-category-card .sympa-category-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main .sympa-category-card .sympa-category-links a {
+  font-size: 0.84rem;
+  color: var(--sympa-color-primary);
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-category-card .sympa-category-links a:hover {
+  text-decoration: underline;
+}
+body.theme-proposal main .sympa-category-card > span:last-child { font-size: 0.82rem; color: var(--sympa-color-text-muted); overflow-wrap: anywhere; }
+
+/* 8. Aide ----------------------------------------------------------------- */
+body.theme-proposal main .sympa-help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+body.theme-proposal main .sympa-help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 1rem 1.05rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text);
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-help-card:hover { border-color: var(--sympa-color-primary); background: var(--sympa-color-surface); }
+body.theme-proposal main .sympa-help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-bottom: 0.15rem;
+  border-radius: 50%;
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-help-card strong { font-size: 0.95rem; font-weight: 650; }
+body.theme-proposal main .sympa-help-card > span:last-child { font-size: 0.83rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-help-article { margin-top: 0.4rem; }
+
+/* 9. Vue d'ensemble de liste ---------------------------------------------- */
+body.theme-proposal main .sympa-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 1.75rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-overview-main { min-width: 0; }
+body.theme-proposal main .sympa-overview-side { display: flex; flex-direction: column; gap: 1rem; }
+body.theme-proposal main .sympa-side-card {
+  padding: 1rem 1.1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-side-card h2 { margin: 0 0 0.6rem; font-size: 0.95rem; font-weight: 650; }
+body.theme-proposal main .sympa-side-card p { margin: 0 0 0.6rem; font-size: 0.87rem; }
+body.theme-proposal main .sympa-side-card .demo-dl {
+  grid-template-columns: minmax(88px, 34%) minmax(0, 1fr);
+  gap: 0.25rem 0.5rem;
+  font-size: 0.86rem;
+}
+body.theme-proposal main .sympa-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.theme-proposal main .sympa-activity-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .sympa-activity-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+body.theme-proposal main .sympa-activity-main { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+body.theme-proposal main .sympa-activity-main a {
+  color: var(--sympa-color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-activity-main a:hover { color: var(--sympa-color-primary); text-decoration: underline; }
+body.theme-proposal main .sympa-activity-main span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-policy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+body.theme-proposal main .sympa-policy-list li { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.84rem; }
+body.theme-proposal main .sympa-policy-list i { width: 1rem; margin-top: 0.2rem; text-align: center; color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-policy-list span { display: flex; flex-direction: column; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-policy-list strong { font-size: 0.84rem; font-weight: 600; color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-quick-links { display: flex; flex-direction: column; gap: 0.12rem; }
+body.theme-proposal main .sympa-quick-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text);
+  font-size: 0.87rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-quick-links a:hover { background: var(--sympa-color-surface); color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-quick-links i { width: 1rem; text-align: center; color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-inline-link:hover { text-decoration: underline; }
+body.theme-proposal main .sympa-inline-links { margin: 0.5rem 0 0; font-size: 0.9rem; }
+
+/* 10. Mon abonnement, rédaction, création de liste ------------------------ */
+body.theme-proposal main .sympa-membership-layout,
+body.theme-proposal main .sympa-compose-layout,
+body.theme-proposal main .sympa-create-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 1.5rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-membership-side,
+body.theme-proposal main .sympa-compose-side,
+body.theme-proposal main .sympa-create-side { display: flex; flex-direction: column; gap: 1rem; }
+body.theme-proposal main .sympa-card { padding: 0; margin: 0; background: transparent; border: 0; }
+body.theme-proposal main .sympa-side-card .button { margin-top: 0.25rem; }
+body.theme-proposal main .sympa-danger-card { background: var(--sympa-color-danger-soft); border-color: var(--sympa-color-danger-border); }
+body.theme-proposal main .sympa-danger-card h2 { color: var(--sympa-color-danger); }
+
+body.theme-proposal main form label.sympa-radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  padding-left: 0.85rem !important;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border-control);
+  border-radius: var(--sympa-radius-md);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.theme-proposal main form label.sympa-radio-card:hover { border-color: var(--sympa-color-primary); }
+body.theme-proposal main form label.sympa-radio-card input[type="radio"] { flex: 0 0 auto; margin-top: 0.2rem; }
+body.theme-proposal main form label.sympa-radio-card > span { display: flex; flex-direction: column; gap: 0.1rem; }
+body.theme-proposal main form label.sympa-radio-card strong { font-size: 0.93rem; font-weight: 650; color: var(--sympa-color-text); }
+body.theme-proposal main form label.sympa-radio-card small { font-size: 0.82rem; line-height: 1.45; color: var(--sympa-color-text-muted); }
+body.theme-proposal main form label.sympa-radio-card:has(input:checked) {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+}
+body.theme-proposal main .sympa-radio-cards { display: flex; flex-direction: column; gap: 0.55rem; margin: 0.35rem 0 0.75rem; }
+
+/* Mon abonnement (suboptions) */
+body.theme-proposal main .sympa-membership-main { min-width: 0; }
+body.theme-proposal main .sympa-suboptions-head { margin: 0 0 1.15rem; }
+body.theme-proposal main .sympa-suboptions-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+body.theme-proposal main .sympa-suboptions-head h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-suboptions-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+body.theme-proposal main .sympa-suboptions-card {
+  margin: 0 0 1.25rem;
+  padding: 1.2rem 1.3rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-membership-main > .sympa-suboptions-card:last-child { margin-bottom: 0; }
+body.theme-proposal main .sympa-suboptions-card form { margin: 0; }
+body.theme-proposal main .sympa-suboptions-card form > fieldset { max-width: none; margin: 0; }
+body.theme-proposal main .sympa-suboptions-card .sympa-field { margin: 0 0 0.95rem; }
+body.theme-proposal main .sympa-suboptions-card .sympa-field label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-suboptions-label-row { display: flex; align-items: center; gap: 0.4rem; }
+body.theme-proposal main .sympa-suboptions-label-row label { margin: 0 0 0.25rem; }
+body.theme-proposal main .sympa-suboptions-label-row a { display: inline-flex; align-items: center; text-decoration: none; }
+body.theme-proposal main .sympa-suboptions-card .sympa-field input[type="text"],
+body.theme-proposal main .sympa-suboptions-card .sympa-field input[type="date"],
+body.theme-proposal main .sympa-suboptions-card .sympa-field select { margin: 0; }
+body.theme-proposal main .sympa-suboptions-card fieldset.sympa-field-group { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+body.theme-proposal main .sympa-suboptions-card legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.45rem;
+  padding: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-suboptions-card legend a { display: inline-flex; align-items: center; text-decoration: none; }
+body.theme-proposal main .sympa-suboptions-card .sympa-radio-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+body.theme-proposal main .sympa-suboptions-card .sympa-radio-card { padding: 0.6rem 0.75rem; padding-left: 0.75rem !important; }
+body.theme-proposal main .sympa-suboptions-card .sympa-radio-card strong { font-size: 0.88rem; font-weight: 550; line-height: 1.35; }
+body.theme-proposal main .sympa-suboptions-card .sympa-check-chips { margin: 0; }
+body.theme-proposal main .sympa-suboptions-card .sympa-form-hint { margin: 0.35rem 0 0; font-size: 0.86rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-suboptions-card .sympa-form-actions { margin-top: 0.85rem; }
+body.theme-proposal main .sympa-suboptions-picture .sympa-section-subtitle { margin: 0 0 0.95rem; }
+body.theme-proposal main .sympa-suboptions-picture input[type="file"] { margin: 0; }
+body.theme-proposal main #pictures_block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  height: auto;
+  margin-top: 1rem;
+  text-align: left;
+}
+body.theme-proposal main #pictures_block figure { float: none; margin: 0; text-align: center; }
+body.theme-proposal main #pictures_block img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-sm);
+}
+body.theme-proposal main #pictures_block #large img { height: 80px; }
+body.theme-proposal main #pictures_block #small img { height: 30px; margin-top: 0; }
+body.theme-proposal main #pictures_block figcaption { margin-top: 0.3rem; font-size: 0.82rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-suboptions-side .sympa-side-card h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+body.theme-proposal main .sympa-suboptions-side .sympa-side-card h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-suboptions-side .sympa-side-card h2 a { display: inline-flex; align-items: center; margin-inline-start: auto; text-decoration: none; }
+body.theme-proposal main .sympa-suboptions-side .sympa-danger-card h2,
+body.theme-proposal main .sympa-suboptions-side .sympa-danger-card h2 i { color: var(--sympa-color-danger); }
+body.theme-proposal main .sympa-suboptions-side .sympa-danger-card .button { margin-top: 0.5rem; }
+body.theme-proposal main .sympa-suboptions-suspend h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-suboptions-suspend h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-suboptions-suspend h2 a { display: inline-flex; align-items: center; margin-inline-start: auto; text-decoration: none; }
+body.theme-proposal main .sympa-suboptions-suspend > p {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-suboptions-suspend form > fieldset { max-width: none; margin: 0; }
+body.theme-proposal main .sympa-suboptions-suspend .sympa-field { margin: 0 0 0.75rem; }
+body.theme-proposal main .sympa-suboptions-suspend .sympa-field input[type="date"] { margin: 0; }
+body.theme-proposal main .sympa-suboptions-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 0.65rem 0.9rem;
+  margin: 0 0 0.55rem;
+}
+body.theme-proposal main .sympa-suboptions-dates .sympa-field { margin: 0; }
+body.theme-proposal main .sympa-suboptions-suspend .sympa-inline-check { align-items: flex-start; margin: 0.15rem 0 0.75rem; }
+body.theme-proposal main .sympa-suboptions-suspend .sympa-inline-check label { font-size: 0.86rem; line-height: 1.4; }
+body.theme-proposal main .sympa-suboptions-suspend .sympa-dl { max-width: 28rem; margin: 0 0 0.85rem; }
+body.theme-proposal main .sympa-suboptions-side .sympa-dl {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.05rem;
+  margin: 0;
+}
+body.theme-proposal main .sympa-suboptions-side .sympa-dl dt {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+}
+body.theme-proposal main .sympa-suboptions-side .sympa-dl dt:first-child { margin-top: 0; }
+body.theme-proposal main .sympa-suboptions-side .sympa-dl dd { margin: 0 0 0.1rem; }
+
+/* Documents partagés : création en mode expert */
+body.theme-proposal main .sympa-shared-create { margin-top: 1.75rem; }
+body.theme-proposal main .sympa-shared-create .sympa-section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-shared-create .sympa-section-head h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-shared-create-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.9rem;
+  align-items: stretch;
+}
+@media (max-width: 40em) {
+  body.theme-proposal main .sympa-shared-create-grid { grid-template-columns: minmax(0, 1fr); }
+}
+body.theme-proposal main form.sympa-shared-create-card { margin: 0; padding: 0; }
+body.theme-proposal main form.sympa-shared-create-card > fieldset {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main form.sympa-shared-create-card h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+body.theme-proposal main form.sympa-shared-create-card h3 i {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main form.sympa-shared-create-card .sympa-field { margin: 0 0 0.75rem; }
+body.theme-proposal main form.sympa-shared-create-card .sympa-field label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main form.sympa-shared-create-card .sympa-field input[type="text"],
+body.theme-proposal main form.sympa-shared-create-card .sympa-field input[type="url"] { margin: 0; }
+body.theme-proposal main form.sympa-shared-create-card .sympa-field input[type="file"] { margin: 0; max-width: 100%; }
+body.theme-proposal main form.sympa-shared-create-card .sympa-form-actions { margin-top: auto; padding-top: 0.65rem; }
+
+/* Documents partagés : édition d'un fichier (d_editfile) */
+body.theme-proposal main .sympa-doc-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.86rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-doc-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text-muted);
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-doc-breadcrumb a:hover {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-doc-breadcrumb-sep { color: var(--sympa-color-border-control); }
+body.theme-proposal main .sympa-doc-breadcrumb-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--sympa-radius-sm);
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-text);
+  font-weight: 600;
+}
+body.theme-proposal main .sympa-doc-edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.85rem;
+}
+body.theme-proposal main .sympa-doc-edit-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+body.theme-proposal main .sympa-doc-edit-head h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.95rem;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  font-size: 0.86rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-doc-meta span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.theme-proposal main .sympa-doc-meta i {
+  margin-top: 0.15rem;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1.25rem;
+}
+body.theme-proposal main .sympa-doc-actions a.button { margin: 0; }
+body.theme-proposal main .sympa-doc-action-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--sympa-radius-md);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-doc-edit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 1.25rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-doc-edit-side { min-width: 0; }
+body.theme-proposal main .sympa-doc-edit-card {
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-doc-edit-side .sympa-doc-edit-card {
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .sympa-doc-edit-single { max-width: 46rem; }
+body.theme-proposal main .sympa-doc-edit-card form { margin: 0; }
+body.theme-proposal main .sympa-doc-edit-card form > fieldset { max-width: none; margin: 0; }
+body.theme-proposal main .sympa-doc-edit-card .sympa-field { margin: 0 0 0.85rem; }
+body.theme-proposal main .sympa-doc-edit-card .sympa-field label {
+  display: block;
+  margin: 0 0 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-doc-edit-card .sympa-field input[type="text"],
+body.theme-proposal main .sympa-doc-edit-card .sympa-field input[type="file"] { margin: 0; max-width: 100%; }
+body.theme-proposal main .sympa-doc-edit-card .sympa-field textarea {
+  margin: 0;
+  min-height: 22rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+body.theme-proposal main .sympa-doc-edit-card .sympa-form-actions { margin-top: 0.9rem; }
+@media screen and (max-width: 63.9375em) {
+  body.theme-proposal main .sympa-doc-edit-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+body.theme-proposal main .sympa-check-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.3rem 0 0.6rem; }
+body.theme-proposal main form label.sympa-check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.34rem 0.7rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border-control);
+  border-radius: var(--sympa-radius-pill);
+  color: var(--sympa-color-text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.theme-proposal main form label.sympa-check-chip input[type="checkbox"] { flex: 0 0 auto; }
+body.theme-proposal main form label.sympa-check-chip:has(input:checked) {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 600;
+}
+body.theme-proposal main .sympa-compose-recipients {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  font-size: 0.88rem;
+}
+body.theme-proposal main .sympa-compose-recipients div { display: flex; gap: 0.5rem; }
+body.theme-proposal main .sympa-compose-recipients span { min-width: 1.4rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-compose-recipients strong { font-weight: 600; overflow-wrap: anywhere; }
+body.theme-proposal main .sympa-compose-tabs { margin: 0 0 1rem; border-bottom: 1px solid var(--sympa-color-border); }
+body.theme-proposal main .sympa-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+body.theme-proposal main .sympa-form-actions .button,
+body.theme-proposal main .sympa-form-actions input,
+body.theme-proposal main .sympa-form-actions button { margin: 0; }
+body.theme-proposal main fieldset.sympa-field-group { margin: 0 0 1.25rem; padding: 0; border: 0; }
+body.theme-proposal main .sympa-form-actions + .sympa-field-group { margin-top: 0; }
+
+/* 11. Abonnés (review) ---------------------------------------------------- */
+body.theme-proposal main .sympa-config-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.85rem;
+}
+body.theme-proposal main .sympa-config-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0 0 0.85rem;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .sympa-config-sections a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-config-sections a:hover {
+  border-color: var(--sympa-color-primary);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-config-sections a[aria-current="page"] {
+  background: var(--sympa-color-primary-soft);
+  border-color: var(--sympa-color-primary);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-archive-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0 0 1rem;
+}
+body.theme-proposal main .sympa-archive-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+body.theme-proposal main .sympa-archive-search {
+  flex: 1 1 420px;
+  max-width: 640px;
+}
+body.theme-proposal main .sympa-archive-search fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+body.theme-proposal main .sympa-archive-search label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-archive-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-archive-search-row input[type="search"] {
+  flex: 1 1 14rem;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+body.theme-proposal main .sympa-archive-search-row input[type="submit"] { margin: 0; }
+body.theme-proposal main .sympa-archive-views {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  background: var(--sympa-color-surface);
+}
+body.theme-proposal main .sympa-archive-views a.sympa-archive-view {
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--sympa-color-text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-archive-views a.sympa-archive-view.is-active {
+  background: var(--sympa-color-primary);
+  color: #fff;
+}
+body.theme-proposal main .sympa-archive-views a.sympa-archive-view:not(.is-active):hover {
+  background: var(--sympa-color-surface-muted);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-archive-month-head h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-archive-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+body.theme-proposal main .sympa-archive-year {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-archive-year-label {
+  min-width: 2.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main ul.sympa-archive-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main ul.sympa-archive-months li {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1.2;
+  font-size: 0.82rem;
+  background: transparent;
+}
+body.theme-proposal main ul.sympa-archive-months li a,
+body.theme-proposal main ul.sympa-archive-months li span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-text);
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main ul.sympa-archive-months li a:hover {
+  border-color: var(--sympa-color-primary);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main ul.sympa-archive-months li.is-active a {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary);
+  color: #fff;
+}
+body.theme-proposal main ul.sympa-archive-months li.is-disabled span {
+  border-color: transparent;
+  background: transparent;
+  color: var(--sympa-color-text-muted);
+  opacity: 0.45;
+}
+body.theme-proposal main .sympa-archive-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+}
+body.theme-proposal main a.ArcMenuLinks,
+body.theme-proposal main a.ArcMenuLinksInactive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.25rem 0.55rem !important;
+  border: 1px solid var(--sympa-color-border) !important;
+  border-radius: var(--sympa-radius-sm);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+body.theme-proposal main a.ArcMenuLinks:hover { border-color: var(--sympa-color-primary); }
+body.theme-proposal main a.ArcMenuLinksInactive {
+  color: var(--sympa-color-text-muted);
+  opacity: 0.45;
+  pointer-events: none;
+}
+body.theme-proposal main .sympa-archive-table td[headers="h_selection"] { width: 3rem; }
+body.theme-proposal main .sympa-archive-table td[headers="h_subject"] a { font-weight: 650; }
+body.theme-proposal main .sympa-archive-table td[headers="h_from"],
+body.theme-proposal main .sympa-archive-table td[headers="h_date"] {
+  color: var(--sympa-color-text-muted);
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-archive-thread {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  background: var(--sympa-color-surface);
+}
+body.theme-proposal main ul.sympa-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main ul.sympa-thread-list li {
+  margin: 0;
+  padding: 0.5rem 0.35rem;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main ul.sympa-thread-list li:last-child { border-bottom: 0; }
+body.theme-proposal main ul.sympa-thread-list ul {
+  margin: 0.35rem 0 0 1.1rem;
+  padding: 0 0 0 0.75rem;
+  border-inline-start: 2px solid var(--sympa-color-border-subtle);
+  list-style: none;
+}
+body.theme-proposal main .sympa-blocklist-status { margin: 0 0 1rem; }
+body.theme-proposal main .sympa-blocklist-intro {
+  margin: 0 0 1.1rem;
+  max-width: none;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-blocklist-syntax {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-blocklist-syntax h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-blocklist-syntax ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding-inline-start: 1.15rem;
+  list-style: disc;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-blocklist-syntax li { margin: 0; }
+body.theme-proposal main .sympa-blocklist-form > fieldset { display: block; max-width: 100%; }
+body.theme-proposal main .sympa-blocklist-form .sympa-field { margin: 0 0 0.75rem; }
+body.theme-proposal main .sympa-blocklist-form .sympa-field label {
+  display: block;
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-blocklist-form textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 12rem;
+  margin: 0;
+  font-family: var(--sympa-font-mono);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+body.theme-proposal main .sympa-blocklist-form .sympa-form-actions { margin-top: 0.5rem; }
+body.theme-proposal main .sympa-blocklist-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sympa-color-success);
+}
+body.theme-proposal main .sympa-members-title { display: flex; align-items: center; gap: 0.45rem; }
+body.theme-proposal main form.sympa-admins-form > fieldset { display: block; max-width: 100%; }
+body.theme-proposal main .sympa-admins-table td[headers="h_delete"] { width: 3rem; text-align: center; }
+body.theme-proposal main .sympa-admin-role-icon { margin-inline-end: 0.4rem; color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-admin-delete input[type="checkbox"] { margin: 0; }
+body.theme-proposal main .sympa-add-admin-card { padding: 1rem 1.1rem; }
+body.theme-proposal main .sympa-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 0.75rem 1rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-form-grid .sympa-field { margin: 0; min-width: 0; }
+body.theme-proposal main .sympa-form-grid .sympa-field label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+body.theme-proposal main .sympa-form-grid .sympa-field input[type="text"],
+body.theme-proposal main .sympa-form-grid .sympa-field select {
+  width: 100%;
+  margin: 0;
+}
+body.theme-proposal main .sympa-add-admin-card .sympa-form-actions { margin-top: 0.9rem; }
+body.theme-proposal main .sympa-sync-admin { margin-top: 1rem; }
+body.theme-proposal main .sympa-members-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.75rem;
+}
+body.theme-proposal main .sympa-member-search {
+  flex: 1 1 420px;
+  max-width: 620px;
+  margin: 0;
+}
+body.theme-proposal main .sympa-member-search fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+body.theme-proposal main .sympa-member-search label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-member-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-member-search-row input[type="text"] {
+  flex: 1 1 14rem;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+body.theme-proposal main .sympa-member-search-row input[type="submit"] { margin: 0; }
+body.theme-proposal main .sympa-member-search .sympa-form-hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.84rem;
+  color: var(--sympa-color-warning);
+}
+body.theme-proposal main .sympa-members-result-count {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-members-actions { margin-top: 0.5rem; }
+body.theme-proposal main .sympa-members-admin-grid { align-items: start; }
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card .sympa-field { margin: 0 0 0.55rem; }
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card .sympa-field label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card .sympa-field input[type="text"] {
+  width: 100%;
+  margin: 0;
+}
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card .sympa-inline-check {
+  margin: 0.35rem 0 0.65rem;
+}
+body.theme-proposal main .sympa-members-admin-grid .sympa-admin-card .sympa-form-actions {
+  margin-top: 0.75rem;
+}
+body.theme-proposal main .sympa-member-bulk {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .sympa-member-bulk p {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-members-admin-links a > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-members-admin-links a > i {
+  font-size: 0.72rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-members-admin-links a > span > i {
+  width: 1rem;
+  text-align: center;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-members-admin-links {
+  margin-bottom: 0.2rem;
+}
+body.theme-proposal main .sympa-admin-card-section {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .sympa-admin-card-section form { margin: 0; }
+body.theme-proposal main .sympa-admin-card-section .MainMenuLinks { width: 100%; }
+body.theme-proposal main .sympa-disclosure { flex: 1 1 260px; min-width: 240px; max-width: 480px; margin-inline-start: auto; }
+body.theme-proposal main .sympa-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  list-style: none;
+  cursor: pointer;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border-control);
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+body.theme-proposal main .sympa-disclosure > summary::-webkit-details-marker { display: none; }
+body.theme-proposal main .sympa-disclosure > summary::after { content: '+'; margin-inline-start: 0.25rem; font-weight: 700; }
+body.theme-proposal main .sympa-disclosure[open] > summary::after { content: '−'; }
+body.theme-proposal main .sympa-disclosure[open] > summary { background: var(--sympa-color-primary-soft); border-color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-disclosure > form {
+  margin-top: 0.6rem;
+  padding: 0.9rem 1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+body.theme-proposal main .sympa-table-toolbar .sympa-result-line { margin: 0; }
+body.theme-proposal main .sympa-table-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+body.theme-proposal main .sympa-table-toolbar-actions .button { margin: 0; }
+
+/* 12. Paramètres (edit_list_request) -------------------------------------- */
+body.theme-proposal main .sympa-settings-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-settings-nav { display: flex; flex-direction: column; gap: 0.1rem; }
+body.theme-proposal main .sympa-settings-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-settings-nav a:hover { background: var(--sympa-color-surface-muted); color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-settings-nav a.is-active {
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-settings-nav hr {
+  width: 100%;
+  margin: 0.55rem 0;
+  border: 0;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main .sympa-settings-panel {
+  min-width: 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-settings-panel form > fieldset { max-width: none; }
+body.theme-proposal main .sympa-settings-panel legend { margin-bottom: 0.6rem; font-size: 1.08rem; font-weight: 650; }
+
+/* 13. Outils de gestion (admin) ------------------------------------------- */
+body.theme-proposal main .sympa-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+body.theme-proposal main .sympa-tool-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text);
+  text-decoration: none;
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-tool-card:hover { border-color: var(--sympa-color-primary); box-shadow: var(--sympa-shadow-sm); color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-tool-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: var(--sympa-radius-md);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-tool-card > span:last-child { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+body.theme-proposal main .sympa-tool-card strong { font-size: 0.94rem; font-weight: 650; }
+body.theme-proposal main .sympa-tool-card span span { font-size: 0.82rem; line-height: 1.45; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-danger-zone {
+  margin-top: 0.5rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--sympa-color-danger-soft);
+  border: 1px solid var(--sympa-color-danger-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-danger-zone h2 { margin: 0 0 0.25rem; font-size: 1.05rem; color: var(--sympa-color-danger); }
+body.theme-proposal main .sympa-danger-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}
+body.theme-proposal main .sympa-danger-item {
+  padding: 0.85rem 0.9rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-danger-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-danger-item h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+body.theme-proposal main .sympa-danger-item p { margin: 0 0 0.6rem; font-size: 0.84rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-danger-item form,
+body.theme-proposal main .sympa-danger-item fieldset { margin: 0; padding: 0; border: 0; }
+body.theme-proposal main .sympa-danger-item .button,
+body.theme-proposal main .sympa-danger-item .MainMenuLinks { margin: 0; }
+body.theme-proposal main .sympa-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-bottom: 1.75rem;
+}
+body.theme-proposal main .sympa-admin-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+body.theme-proposal main .sympa-admin-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  color: var(--sympa-color-text);
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color var(--sympa-transition-fast), box-shadow var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-admin-menu-item:hover {
+  border-color: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-sm);
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-admin-menu-item .sympa-tool-icon {
+  width: 2rem;
+  height: 2rem;
+}
+body.theme-proposal main .sympa-admin-menu-item > i:last-child {
+  margin-inline-start: auto;
+  color: var(--sympa-color-text-muted);
+  font-size: 0.72rem;
+}
+body.theme-proposal main .sympa-admin-config-panel {
+  padding: 1rem 1.1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-admin-config-panel h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-admin-config-panel h3 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--sympa-color-text);
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-admin-config-panel h3 a:hover { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-admin-config-links a > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-admin-config-links a > span > i {
+  width: 1rem;
+  text-align: center;
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-admin-config-links a > i:last-child {
+  font-size: 0.7rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-serveradmin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1rem;
+  margin-bottom: 1.5rem;
+}
+body.theme-proposal main .sympa-serveradmin-grid .sympa-admin-menu-item.is-active {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-stats-list { margin-top: 1rem; }
+body.theme-proposal main [id^="chartcontainer"] {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main [id^="chartcontainer"] h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+body.theme-proposal main [id^="chartcontainer"] > p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+}
+
+/* 14. Administration serveur ---------------------------------------------- */
+body.theme-proposal main .sympa-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+body.theme-proposal main .sympa-kpi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.85rem 0.95rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-kpi-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main .sympa-kpi-num { font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: var(--sympa-color-text); }
+body.theme-proposal main .sympa-kpi-label { flex: 1 1 100%; font-size: 0.82rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-kpi-label small { display: block; font-size: 0.76rem; }
+body.theme-proposal main .sympa-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+}
+body.theme-proposal main .sympa-admin-card {
+  padding: 1rem 1.1rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-admin-card h2,
+body.theme-proposal main .sympa-admin-card h3 { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.65rem; font-size: 1rem; font-weight: 650; }
+body.theme-proposal main .sympa-admin-card h2 i,
+body.theme-proposal main .sympa-admin-card h3 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-admin-card form { margin: 0 0 0.5rem; }
+body.theme-proposal main .sympa-admin-card form:last-child { margin-bottom: 0; }
+body.theme-proposal main .sympa-admin-card p { margin: 0 0 0.6rem; font-size: 0.86rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+body.theme-proposal main .sympa-link-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text);
+  font-size: 0.89rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+body.theme-proposal main .sympa-link-list a:hover { background: var(--sympa-color-surface-muted); color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* 15. Connexion ----------------------------------------------------------- */
+body.theme-proposal main .sympa-auth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+body.theme-proposal main .sympa-auth-card {
+  padding: 1.2rem 1.3rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-auth-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-auth-card h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-auth-card form > fieldset { max-width: none; }
+
+/* Préférences utilisateur */
+body.theme-proposal main .sympa-pref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+body.theme-proposal main .sympa-pref-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+body.theme-proposal main .sympa-pref-card {
+  margin: 0;
+  padding: 1.2rem 1.3rem;
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-pref-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.8rem;
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+body.theme-proposal main .sympa-pref-card h2 i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-pref-card > p {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-pref-card form { margin: 0; }
+body.theme-proposal main .sympa-pref-card form > fieldset { max-width: none; margin: 0; }
+body.theme-proposal main .sympa-pref-card .sympa-field { margin: 0 0 0.85rem; }
+body.theme-proposal main .sympa-pref-card .sympa-field label,
+body.theme-proposal main .sympa-pref-label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-pref-card .sympa-field input[type="text"],
+body.theme-proposal main .sympa-pref-card .sympa-field input[type="password"],
+body.theme-proposal main .sympa-pref-card .sympa-field select { margin: 0; }
+body.theme-proposal main .sympa-pref-static {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-pref-card .sympa-form-actions { margin-top: 0.85rem; }
+body.theme-proposal main .sympa-pref-danger { margin-top: 1.25rem; }
+body.theme-proposal main .sympa-pref-danger h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+body.theme-proposal main .sympa-pref-danger h2 i { color: var(--sympa-color-danger); }
+body.theme-proposal main .sympa-pref-danger p {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main .sympa-pref-danger form { margin: 0.85rem 0 0; }
+body.theme-proposal main .sympa-pref-danger fieldset { max-width: 34rem; margin: 0; }
+body.theme-proposal main .sympa-pref-danger .sympa-field { margin: 0 0 0.7rem; }
+body.theme-proposal main .sympa-pref-danger .sympa-field label {
+  margin: 0 0 0.25rem;
+  font-size: 0.86rem;
+}
+body.theme-proposal main .sympa-pref-danger .sympa-inline-check { align-items: flex-start; }
+body.theme-proposal main .sympa-pref-danger .sympa-inline-check label { font-size: 0.86rem; }
+body.theme-proposal main .sympa-pref-danger .sympa-form-actions { margin-top: 0.85rem; }
+
+/* Composition de message */
+body.theme-proposal main .sympa-compose-form > fieldset { max-width: 56rem; }
+body.theme-proposal main .sympa-compose-meta {
+  margin: 0 0 0.85rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-compose-fromto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-compose-fromto span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.theme-proposal main .sympa-compose-fromto i { color: var(--sympa-color-primary); }
+body.theme-proposal main .sympa-compose-form .sympa-field { margin: 0 0 0.85rem; }
+body.theme-proposal main .sympa-compose-form .sympa-field label { margin: 0 0 0.25rem; }
+body.theme-proposal main .sympa-compose-actions { margin: 0.85rem 0 1rem; }
+body.theme-proposal main .sympa-compose-body { margin-top: 0.5rem; }
+body.theme-proposal main .sympa-compose-body textarea {
+  display: block;
+  width: 100%;
+  min-height: 22rem;
+  margin: 0;
+  line-height: 1.55;
+  resize: vertical;
+}
+body.theme-proposal main .sympa-compose-topics,
+body.theme-proposal main .sympa-compose-newsletter {
+  max-width: none;
+  margin: 0.85rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-compose-topics legend,
+body.theme-proposal main .sympa-compose-newsletter legend { margin-bottom: 0.35rem; }
+body.theme-proposal main .sympa-compose-topics p { margin: 0 0 0.55rem; font-size: 0.88rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 0.35rem 0.9rem;
+}
+body.theme-proposal main .sympa-check-grid .sympa-inline-check { margin: 0; }
+body.theme-proposal main .sympa-compose-help {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-compose-help p { margin: 0 0 0.45rem; }
+body.theme-proposal main .sympa-compose-help ul { margin: 0; padding-inline-start: 1.2rem; }
+body.theme-proposal main .sympa-compose-help li { margin: 0.2rem 0; }
+body.theme-proposal main .sympa-compose-or { margin: 0.55rem 0; font-size: 0.9rem; color: var(--sympa-color-text-muted); }
+body.theme-proposal main .sympa-compose-newsletter .sympa-field:last-child { margin-bottom: 0; }
+
+/* En-tête compact sous 1280 px : marque + compte sur une ligne, navigation
+   défilable sur la seconde ligne (évite le panneau de compte hors écran). */
+@media screen and (max-width: 79.9375em) {
+  body.theme-proposal header.sympa-header .top-bar {
+    row-gap: 0.35rem;
+  }
+  body.theme-proposal .sympa-brand {
+    order: 1;
+  }
+  body.theme-proposal .sympa-account-zone {
+    order: 2;
+    margin-inline-start: auto;
+  }
+  body.theme-proposal .sympa-main-nav {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    overflow-x: visible;
+  }
+  body.theme-proposal .sympa-main-nav ul.menu {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.15rem 0.05rem;
+    width: 100%;
+    min-width: 0;
+  }
+  body.theme-proposal .sympa-main-nav li {
+    max-width: 100%;
+  }
+  body.theme-proposal header .sympa-main-nav .menu > li > a {
+    white-space: nowrap;
+  }
+  body.theme-proposal .sympa-main-nav a {
+    padding: 0.42rem 0.55rem;
+    font-size: 0.86rem;
+  }
+}
+
+/* 16. Responsive ---------------------------------------------------------- */
+@media screen and (max-width: 63.9375em) {
+  body.theme-proposal main#content-inner {
+    width: calc(100% - 2rem);
+    margin: 1rem auto 1.75rem;
+    padding: 1.35rem 1.35rem 1.75rem;
+  }
+  body.theme-proposal main#content-inner.home-page {
+    width: calc(100% - 2rem);
+    margin: 1rem auto 1.75rem;
+    padding: 0;
+  }
+  body.theme-proposal main .sympa-overview-grid,
+  body.theme-proposal main .sympa-home-columns,
+  body.theme-proposal main .sympa-membership-layout,
+  body.theme-proposal main .sympa-compose-layout,
+  body.theme-proposal main .sympa-create-layout,
+  body.theme-proposal main .sympa-admin-layout,
+  body.theme-proposal main .sympa-pref-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.theme-proposal main .sympa-settings-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  body.theme-proposal main .sympa-settings-nav { flex-direction: row; flex-wrap: wrap; gap: 0.2rem; }
+  body.theme-proposal main .sympa-settings-nav a { padding: 0.4rem 0.65rem; background: var(--sympa-color-surface-muted); }
+  body.theme-proposal main .sympa-settings-nav hr { display: none; }
+  body.theme-proposal main .sympa-queue-tabs { overflow-x: auto; }
+  body.theme-proposal main .sympa-queue-tabs .sympa-tabs { flex-wrap: nowrap; justify-content: flex-start; }
+  body.theme-proposal main .sympa-list-tabs { overflow-x: visible; }
+  body.theme-proposal main .sympa-list-tabs .sympa-tabs { flex-wrap: wrap; justify-content: flex-start; }
+  body.theme-proposal main .sympa-tab-submenu {
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+@media screen and (max-width: 39.9375em) {
+  body.theme-proposal header.sympa-header .top-bar {
+    padding: 0.5rem 0.75rem 0.55rem;
+    gap: 0.4rem 0.5rem;
+  }
+  body.theme-proposal .sympa-brand { flex: 1 1 auto; }
+  body.theme-proposal .sympa-brand img { height: 1.9rem; }
+  body.theme-proposal .sympa-brand-name { font-size: 1.05rem; }
+  body.theme-proposal .sympa-account-zone { margin-inline-start: auto; }
+  body.theme-proposal .sympa-account > summary { padding: 0.2rem 0.45rem 0.2rem 0.25rem; }
+  body.theme-proposal .sympa-account-name { max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.theme-proposal .sympa-main-nav {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    overflow-x: visible;
+  }
+  body.theme-proposal .sympa-main-nav ul.menu { flex-wrap: wrap; justify-content: flex-start; gap: 0.15rem 0.05rem; width: 100%; min-width: 0; }
+  body.theme-proposal .sympa-main-nav li { max-width: 100%; }
+  body.theme-proposal header .sympa-main-nav .menu > li > a { white-space: nowrap; }
+  body.theme-proposal .sympa-main-nav a { padding: 0.42rem 0.55rem; font-size: 0.86rem; }
+  body.theme-proposal .sympa-menu-panel { inset-inline-end: -0.25rem; min-width: 230px; }
+
+  body.theme-proposal main#content-inner {
+    width: calc(100% - 1.5rem);
+    margin: 0.75rem auto 1.5rem;
+    padding: 1.1rem 0.95rem 1.4rem;
+    border-radius: var(--sympa-radius-md);
+  }
+  body.theme-proposal main#content-inner.home-page {
+    width: calc(100% - 1.5rem);
+    margin: 0.75rem auto 1.5rem;
+    padding: 0;
+  }
+  body.theme-proposal main .sympa-home-hero { padding: 1.25rem 1.1rem; }
+  body.theme-proposal main .sympa-home-hero-art { display: none; }
+  body.theme-proposal main .sympa-list-actions { flex: 1 1 100%; }
+  body.theme-proposal main .sympa-list-actions .button { flex: 1 1 auto; }
+  body.theme-proposal main .sympa-page-actions { flex: 1 1 100%; }
+  body.theme-proposal main .sympa-disclosure { max-width: none; margin-inline-start: 0; flex: 1 1 100%; }
+  body.theme-proposal main .sympa-disclosure > summary { width: 100%; justify-content: center; }
+  body.theme-proposal main .sympa-member-search { flex: 1 1 100%; max-width: none; }
+  body.theme-proposal main .sympa-member-search-row input[type="submit"] { flex: 1 1 auto; }
+  body.theme-proposal main .sympa-settings-panel { padding: 0.9rem 0.85rem; }
+  body.theme-proposal main .sympa-admin-grid { grid-template-columns: minmax(0, 1fr); }
+  body.theme-proposal main .sympa-radio-cards { gap: 0.45rem; }
+}
+
+/* 17. Bascule cartes / tableau pour les listes de listes ---------------- */
+body.theme-proposal main .sympa-result-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.9rem;
+}
+body.theme-proposal main .sympa-result-bar .sympa-result-line { margin: 0; }
+body.theme-proposal main .sympa-result-bar > .sympa-view-switch { margin-inline-start: auto; }
+body.theme-proposal main .sympa-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.18rem;
+  background: var(--sympa-color-surface-muted);
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-radius: var(--sympa-radius-md);
+}
+body.theme-proposal main .sympa-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--sympa-radius-sm);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-view-btn:hover {
+  color: var(--sympa-color-text);
+  background: var(--sympa-color-surface);
+}
+body.theme-proposal main .sympa-view-btn.is-active {
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-primary);
+  box-shadow: var(--sympa-shadow-sm);
+}
+body.theme-proposal main .sympa-view-btn .fa { font-size: 0.85em; }
+body.theme-proposal main .sympa-page-actions .sympa-view-switch { margin-inline-end: 0.15rem; }
+
+body.theme-proposal main table.sympa-lists-table { min-width: 720px; }
+body.theme-proposal main table.sympa-lists-table td { vertical-align: middle; }
+body.theme-proposal main table.sympa-lists-table .sympa-table-title {
+  display: inline-block;
+  color: var(--sympa-color-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+body.theme-proposal main table.sympa-lists-table .sympa-table-title:hover {
+  color: var(--sympa-color-primary);
+  text-decoration: underline;
+}
+body.theme-proposal main table.sympa-lists-table .sympa-table-sub {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main table.sympa-lists-table .sympa-num { text-align: right; white-space: nowrap; }
+body.theme-proposal main table.sympa-lists-table .sympa-table-actions { text-align: right; white-space: nowrap; }
+body.theme-proposal main table.sympa-lists-table .sympa-table-actions .button { margin: 0; }
+body.theme-proposal main table.sympa-lists-table .sympa-badge { vertical-align: middle; }
+body.theme-proposal main .sympa-table-actions { text-align: right; white-space: nowrap; }
+body.theme-proposal main .sympa-table-actions .button { margin: 0; }
+body.theme-proposal main .sympa-table-actions form { display: inline-flex; margin: 0; vertical-align: middle; }
+body.theme-proposal main .sympa-list-card-actions form { display: inline-flex; margin: 0; }
+body.theme-proposal main .sympa-list-card-actions .button { margin: 0; }
+
+
+/* ==========================================================================
+   Intégration — ajustements de compatibilité avec les règles héritées
+   ========================================================================== */
+body.theme-proposal h1,
+body.theme-proposal h2,
+body.theme-proposal h3,
+body.theme-proposal h4,
+body.theme-proposal h5,
+body.theme-proposal h6 {
+  font-family: var(--sympa-font-sans);
+}
+body.theme-proposal main .sympa-list-hero {
+  background: transparent;
+  text-align: start;
+}
+body.theme-proposal main .sympa-list-hero h1 {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  text-align: start;
+}
+body.theme-proposal .sympa-brand a,
+body.theme-proposal .sympa-account-zone > a.button {
+  text-decoration: none;
+}
+body.theme-proposal .sympa-avatar .fa {
+  font-size: 0.85rem;
+}
+body.theme-proposal main .sympa-dl {
+  display: grid;
+  grid-template-columns: minmax(110px, 36%) minmax(0, 1fr);
+  gap: 0.3rem 0.8rem;
+  margin: 0.35rem 0;
+}
+body.theme-proposal main .sympa-dl dt {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+body.theme-proposal header.sympa-header .top-bar {
+  height: auto;
+  line-height: normal;
+}
+body.theme-proposal > noscript {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+body.theme-proposal .sympa-menu-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+body.theme-proposal main .sympa-legacy-title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-list-description {
+  width: 100%;
+  max-width: none;
+  line-height: 1.55;
+}
+body.theme-proposal main .sympa-request-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 170px));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+}
+body.theme-proposal main .sympa-request-tile {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-rows: 1.35rem 2rem minmax(2rem, auto);
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--sympa-radius-lg);
+  color: var(--sympa-color-tile-text, #1f2937);
+  text-align: center;
+  text-decoration: none;
+  transition: box-shadow var(--sympa-transition-fast), transform var(--sympa-transition-fast), border-color var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-request-tile--members {
+  background-color: var(--sympa-color-tile-members);
+  border-color: var(--sympa-color-tile-members-border);
+  color: var(--sympa-color-tile-members-text);
+}
+body.theme-proposal main .sympa-request-tile--subscribe {
+  background-color: var(--sympa-color-tile-subscribe);
+  border-color: var(--sympa-color-tile-subscribe-border);
+  color: var(--sympa-color-tile-subscribe-text);
+}
+body.theme-proposal main .sympa-request-tile--unsubscribe {
+  background-color: var(--sympa-color-tile-unsubscribe);
+  border-color: var(--sympa-color-tile-unsubscribe-border);
+  color: var(--sympa-color-tile-unsubscribe-text);
+}
+body.theme-proposal main .sympa-request-tile--moderate {
+  background-color: var(--sympa-color-tile-moderate);
+  border-color: var(--sympa-color-tile-moderate-border);
+  color: var(--sympa-color-tile-moderate-text);
+}
+body.theme-proposal main .sympa-request-tile--blocklist {
+  background-color: var(--sympa-color-tile-blocklist);
+  border-color: var(--sympa-color-tile-blocklist-border);
+  color: var(--sympa-color-tile-blocklist-text);
+}
+body.theme-proposal main .sympa-request-tile--errors {
+  background-color: var(--sympa-color-tile-errors);
+  border-color: var(--sympa-color-tile-errors-border);
+  color: var(--sympa-color-tile-errors-text);
+}
+body.theme-proposal main .sympa-request-tile:hover {
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.045);
+  transform: translateY(-1px);
+}
+body.theme-proposal main .sympa-request-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  opacity: 0.9;
+}
+body.theme-proposal main .sympa-request-tile-count {
+  font-size: 2.2rem;
+  font-weight: 750;
+  line-height: 1;
+}
+body.theme-proposal main .sympa-request-tile-label {
+  display: block;
+  align-self: start;
+  width: 100%;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+@media screen and (max-width: 39.9375em) {
+  body.theme-proposal main .sympa-request-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  body.theme-proposal main .sympa-request-tile {
+    grid-template-rows: 1.1rem 1.55rem minmax(1.8rem, auto);
+    padding: 0.55rem 0.35rem;
+  }
+  body.theme-proposal main .sympa-request-tile-count {
+    font-size: 1.55rem;
+  }
+  body.theme-proposal main .sympa-request-tile-label {
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+}
+body.theme-proposal main .sympa-report-abuse {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+body.theme-proposal main .sympa-list-extra-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+body.theme-proposal main .sympa-list-extra-links li {
+  margin: 0;
+  list-style: none;
+}
+body.theme-proposal main .sympa-list-extra-links:not(:has(li)) {
+  display: none;
+}
+body.theme-proposal main a.actionMenuLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0.35rem 0.45rem 0;
+  padding: 0.32rem 0.65rem;
+  color: var(--sympa-color-primary);
+  background: var(--sympa-color-surface);
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-md);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+body.theme-proposal main a.actionMenuLinks:hover,
+body.theme-proposal main a.actionMenuLinks:focus {
+  color: var(--sympa-color-primary-hover);
+  background: var(--sympa-color-surface-muted);
+  border-color: var(--sympa-color-primary);
+}
+body.theme-proposal main form[name="myform"] > fieldset {
+  max-width: 100%;
+}
+body.theme-proposal main form[name="myform"] > fieldset > table + div,
+body.theme-proposal main form[name="myform"] > fieldset > .sympa-table-wrap + div,
+body.theme-proposal main form[name="myform"] > fieldset > .sympa-list-grid + div {
+  margin-top: 1rem;
+}
+body.theme-proposal main form[name="myform"] > fieldset > div + div {
+  margin-top: 0.65rem;
+}
+body.theme-proposal main p {
+  padding-left: 0;
+  padding-right: 0;
+}
+body.theme-proposal main form p > .MainMenuLinks,
+body.theme-proposal main form p > input[type="submit"],
+body.theme-proposal main form p > input[type="button"],
+body.theme-proposal main form p > button {
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+
+/* 11. Édition de la configuration d'une liste ----------------------------- */
+body.theme-proposal main form.bold_label > fieldset > .block {
+  margin: 1.25rem 0 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main form.bold_label > fieldset {
+  max-width: 64rem;
+  width: 100%;
+}
+body.theme-proposal main form.bold_label > fieldset > .block:first-of-type {
+  margin-top: 0.85rem;
+  padding-top: 0;
+  border-top: 0;
+}
+body.theme-proposal main form.bold_label > fieldset > .block > .sympa-setting-heading {
+  margin: 0 0 0.85rem;
+  padding: 0.65rem 0.9rem;
+  padding-left: 0.9rem !important;
+  border: 1px solid var(--sympa-color-border-subtle);
+  border-left: 4px solid var(--sympa-color-primary);
+  border-radius: var(--sympa-radius-md);
+  background: var(--sympa-color-surface-muted);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+body.theme-proposal main form.bold_label .sympa-setting-default-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-primary);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+body.theme-proposal main form.bold_label .sympa-setting-default {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main form.bold_label .sympa-field {
+  margin: 0.9rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--sympa-color-border-subtle);
+}
+body.theme-proposal main form.bold_label .sympa-field:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+body.theme-proposal main form.bold_label .sympa-array-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+body.theme-proposal main form.bold_label .sympa-array-item > .columns:first-child {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 100%;
+  float: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+body.theme-proposal main form.bold_label .sympa-array-item > .columns:last-child:not(:first-child) {
+  flex: 0 0 7.5rem;
+  width: auto;
+  max-width: none;
+  float: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+body.theme-proposal main form.bold_label .row {
+  margin-left: 0;
+  margin-right: 0;
+}
+body.theme-proposal main form.bold_label .row > .columns:first-child {
+  padding-left: 0;
+}
+body.theme-proposal main form.bold_label .row > .columns:only-child {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+body.theme-proposal main form.bold_label .sympa-setting-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 0.45rem;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--sympa-color-text);
+}
+body.theme-proposal main form.bold_label .sympa-setting-title {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+body.theme-proposal main form.bold_label .sympa-setting-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+body.theme-proposal main form.bold_label a.sympa-setting-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-pill);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant: normal;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--sympa-transition-fast), color var(--sympa-transition-fast), background-color var(--sympa-transition-fast);
+}
+body.theme-proposal main form.bold_label a.sympa-setting-source:hover {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  text-decoration: none;
+}
+body.theme-proposal main form.bold_label a.sympa-setting-source:focus-visible,
+body.theme-proposal main form.bold_label a.sympa-setting-help:focus-visible {
+  outline: 2px solid var(--sympa-color-focus);
+  outline-offset: 2px;
+}
+body.theme-proposal main form.bold_label a.sympa-setting-source i {
+  font-size: 0.72rem;
+}
+body.theme-proposal main form.bold_label a.sympa-setting-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sympa-color-primary);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color var(--sympa-transition-fast), color var(--sympa-transition-fast), background-color var(--sympa-transition-fast);
+}
+body.theme-proposal main form.bold_label a.sympa-setting-help:hover {
+  border-color: var(--sympa-color-border);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+  text-decoration: none;
+}
+body.theme-proposal main form.bold_label a.sympa-setting-help i {
+  pointer-events: none;
+}
+body.theme-proposal main form.bold_label select {
+  padding-inline-end: 2.5rem;
+  background-color: var(--sympa-color-surface);
+}
+@media screen and (min-width: 64em) {
+  body.theme-proposal main form.bold_label .sympa-field {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+  body.theme-proposal main form.bold_label .sympa-field > .sympa-setting-heading {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding-top: 0.45rem;
+    gap: 0.35rem 0.5rem;
+  }
+  body.theme-proposal main form.bold_label .sympa-field > .sympa-setting-title {
+    flex: 1 1 100%;
+  }
+  body.theme-proposal main form.bold_label .sympa-field > .sympa-setting-actions {
+    margin-left: 0;
+  }
+  body.theme-proposal main form.bold_label .sympa-field > .callout {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0.35rem;
+  }
+  body.theme-proposal main form.bold_label .sympa-field > :not(.sympa-setting-heading):not(.callout) {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  body.theme-proposal main form.bold_label .sympa-field > .row > .columns {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.theme-proposal main form.bold_label .sympa-array-item > .columns:last-child:not(:first-child) {
+    flex-basis: 6rem;
+  }
+}
+@media screen and (max-width: 47.9375em) {
+  body.theme-proposal main form.bold_label .sympa-array-item {
+    display: block;
+  }
+  body.theme-proposal main form.bold_label .sympa-array-item > .columns:first-child,
+  body.theme-proposal main form.bold_label .sympa-array-item > .columns:last-child:not(:first-child) {
+    width: 100%;
+    max-width: 100%;
+    flex: none;
+    float: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.theme-proposal main form.bold_label .sympa-array-item > .columns:last-child:not(:first-child) {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.55rem;
+  }
+}
+@media screen and (max-width: 39.9375em) {
+  body.theme-proposal main form.bold_label .sympa-setting-actions {
+    margin-left: 0;
+  }
+  body.theme-proposal main form.bold_label a.sympa-setting-source {
+    font-size: 0.78rem;
+  }
+}
+
+/* 12. Tri des tableaux et sélecteur de taille de page --------------------- */
+body.theme-proposal main table.listOfItems th > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+}
+body.theme-proposal main table.listOfItems th > a:hover,
+body.theme-proposal main table.listOfItems th > a:focus-visible {
+  color: var(--sympa-color-primary);
+  text-decoration: underline;
+}
+body.theme-proposal main table.listOfItems th > a:focus-visible {
+  outline: 2px solid var(--sympa-color-focus);
+  outline-offset: 2px;
+}
+body.theme-proposal main table.listOfItems th.sortby > a {
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal main table.listOfItems th > a i {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+body.theme-proposal main table.listOfItems th.sortby > a i {
+  opacity: 1;
+}
+body.theme-proposal main form.sympa-page-size {
+  margin: 0;
+  justify-self: end;
+}
+body.theme-proposal main form.sympa-page-size fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  max-width: none;
+  margin: 0;
+}
+body.theme-proposal main form.sympa-page-size label {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+body.theme-proposal main form.sympa-page-size select {
+  width: auto;
+  min-width: 6.5rem;
+  margin: 0;
+}
+body.theme-proposal main form.toggleContainer,
+body.theme-proposal main form.toggleContainer > fieldset {
+  margin-bottom: 0;
+}
+body.theme-proposal main form#moderate_mails > fieldset,
+body.theme-proposal main form#subindex > fieldset,
+body.theme-proposal main form#sigindex > fieldset,
+body.theme-proposal main form[name="manage_list_name"] > fieldset {
+  display: block;
+  max-width: 100%;
+}
+body.theme-proposal main .sympa-admin-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+body.theme-proposal main .sympa-admin-action > input[type="submit"],
+body.theme-proposal main .sympa-admin-action > .MainMenuLinks {
+  flex: 0 0 auto;
+  margin: 0;
+}
+body.theme-proposal main .sympa-admin-action-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+body.theme-proposal main .sympa-table-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.35rem 0 0.75rem;
+}
+body.theme-proposal main .sympa-table-toolbar--top {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: 0.25rem;
+}
+body.theme-proposal main .sympa-table-toolbar-spacer {
+  min-width: 0;
+}
+body.theme-proposal main .sympa-pagination {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  justify-self: center;
+  font-size: 0.88rem;
+  color: var(--sympa-color-text-muted);
+}
+body.theme-proposal main .sympa-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: 50%;
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-primary);
+  text-decoration: none;
+  transition: border-color var(--sympa-transition-fast), background-color var(--sympa-transition-fast);
+}
+body.theme-proposal main .sympa-pagination a:hover,
+body.theme-proposal main .sympa-pagination a:focus-visible {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+}
+body.theme-proposal main .sympa-pagination a:focus-visible {
+  outline: 2px solid var(--sympa-color-focus);
+  outline-offset: 2px;
+}
+@media screen and (max-width: 47.9375em) {
+  body.theme-proposal main .sympa-table-toolbar,
+  body.theme-proposal main .sympa-table-toolbar--top {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  body.theme-proposal main .sympa-table-toolbar--top {
+    justify-items: end;
+  }
+  body.theme-proposal main .sympa-table-toolbar-spacer {
+    display: none;
+  }
+}
+
+/* Options à cocher alignées avant leur bouton d'action -------------------- */
+body.theme-proposal main .sympa-bounces-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.85rem;
+}
+body.theme-proposal main .sympa-bounces-head h2 {
+  margin: 0;
+}
+body.theme-proposal main .sympa-bounces-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+body.theme-proposal main .sympa-bounces-actions form {
+  margin: 0;
+}
+body.theme-proposal main .sympa-bounces-actions form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+}
+body.theme-proposal main .sympa-bounces-actions .button {
+  margin: 0;
+}
+body.theme-proposal main .sympa-bounces-search {
+  max-width: 36rem;
+  margin: 0 0 0.75rem;
+}
+body.theme-proposal main .sympa-bounces-search fieldset {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.theme-proposal main .sympa-bounces-search fieldset > i {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--sympa-color-text-muted);
+  pointer-events: none;
+}
+body.theme-proposal main .sympa-bounces-search input[type="search"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding-left: 2.2rem;
+}
+body.theme-proposal main .sympa-bounces-search input[type="submit"] {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+body.theme-proposal main .sympa-table-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.35rem 0 0.75rem;
+}
+body.theme-proposal main div.sympa-table-actions {
+  max-width: 100%;
+  white-space: normal;
+}
+body.theme-proposal main div.sympa-table-actions > * {
+  max-width: 100%;
+  min-width: 0;
+}
+body.theme-proposal main div.sympa-table-actions input[type="submit"],
+body.theme-proposal main div.sympa-table-actions input[type="button"],
+body.theme-proposal main div.sympa-table-actions button,
+body.theme-proposal main div.sympa-table-actions .button,
+body.theme-proposal main div.sympa-table-actions .MainMenuLinks {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+body.theme-proposal main .sympa-table-actions .sympa-inline-check {
+  margin: 0;
+  max-width: 100%;
+}
+body.theme-proposal main .sympa-table-actions .MainMenuLinks {
+  margin: 0;
+}
+body.theme-proposal main .sympa-inline-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  margin: 0 0 0.65rem;
+}
+body.theme-proposal main .sympa-inline-check input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+body.theme-proposal main .sympa-inline-check label {
+  display: inline;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: normal;
+  cursor: pointer;
+}
+
+/* 13. Popin d'aide contextuelle ------------------------------------------- */
+body.theme-proposal dialog.sympa-help-dialog {
+  width: min(52rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(82vh, 46rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: var(--sympa-radius-lg);
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-text);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+body.theme-proposal dialog.sympa-help-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+body.theme-proposal .sympa-help-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(82vh, 46rem);
+}
+body.theme-proposal .sympa-help-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--sympa-color-border-subtle);
+  background: var(--sympa-color-surface-muted);
+}
+body.theme-proposal .sympa-help-dialog-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+body.theme-proposal .sympa-help-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--sympa-color-border);
+  border-radius: 50%;
+  background: var(--sympa-color-surface);
+  color: var(--sympa-color-text);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--sympa-transition-fast), background-color var(--sympa-transition-fast);
+}
+body.theme-proposal .sympa-help-dialog-close:hover,
+body.theme-proposal .sympa-help-dialog-close:focus-visible {
+  border-color: var(--sympa-color-primary);
+  background: var(--sympa-color-primary-soft);
+  color: var(--sympa-color-primary);
+}
+body.theme-proposal .sympa-help-dialog-close:focus-visible {
+  outline: 2px solid var(--sympa-color-focus);
+  outline-offset: 2px;
+}
+body.theme-proposal .sympa-help-dialog-body {
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+body.theme-proposal .sympa-help-dialog-body > :first-child { margin-top: 0; }
+body.theme-proposal .sympa-help-dialog-body h1,
+body.theme-proposal .sympa-help-dialog-body h2 {
+  margin: 1rem 0 0.45rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+body.theme-proposal .sympa-help-dialog-body h3,
+body.theme-proposal .sympa-help-dialog-body h4 {
+  margin: 0.85rem 0 0.35rem;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+body.theme-proposal .sympa-help-dialog-body p { margin: 0 0 0.7rem; }
+body.theme-proposal .sympa-help-dialog-body ul,
+body.theme-proposal .sympa-help-dialog-body ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+body.theme-proposal .sympa-help-dialog-body li { margin: 0 0 0.3rem; }
+body.theme-proposal .sympa-help-dialog-body a {
+  color: var(--sympa-color-primary);
+  text-decoration: underline;
+}
+body.theme-proposal .sympa-help-dialog-body code,
+body.theme-proposal .sympa-help-dialog-body pre {
+  font-family: var(--sympa-font-mono);
+  font-size: 0.86em;
+}
+body.theme-proposal .sympa-help-dialog-body pre {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--sympa-radius-sm);
+  background: var(--sympa-color-surface-muted);
+  overflow-x: auto;
+}
+body.theme-proposal .sympa-help-dialog-loading {
+  color: var(--sympa-color-text-muted);
+}
+@media screen and (max-width: 39.9375em) {
+  body.theme-proposal dialog.sympa-help-dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100vh - 1rem);
+  }
+  body.theme-proposal .sympa-help-dialog-inner {
+    max-height: calc(100vh - 1rem);
+  }
+  body.theme-proposal .sympa-help-dialog-body {
+    padding: 0.85rem 0.9rem 1rem;
+  }
+}
+

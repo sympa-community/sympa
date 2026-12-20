@@ -1,110 +1,118 @@
 <!-- home.tt2 -->
-[% IF top_menu %]
-    <main class="row home" role="main">
-[%~ ELSE ~%]
-    <main class="home medium-9 columns">
-[%~ END %]
-        [% IF not top_menu %]
-            <h1 class="robot_name">[% main_title %]</h1>
-        [% END %]
-        <article >
+<main id="content-inner" class="home-page" role="main">
+    [% UNLESS nomenu ~%]
+        [% PROCESS notice.tt2 IF notices || last_login_epoch %]
+    [% END ~%]
+    <section class="sympa-home-hero">
+        <div class="sympa-home-hero-text">
+            <p class="sympa-eyebrow">[% main_title %]</p>
             <h1>[%|loc%]Welcome[%END%]</h1>
             <p>
                 [%|loc%]This server provides you access to your environment on mailing list server. Starting from this web page, you can perform subscription options, unsubscription, archives, list management and so on.[%END%]
             </p>
-        </article>
-        <article>
-            [% IF not user.email %]
-                <h2>[%|loc%]Logging In[%END%]</h2>
-                [% IF top_menu -%]
-                    <p>[%|loc%]Many functions in Sympa require you to identify yourself to the system by logging in, using the login form in the top right menu.[%END%]</p>
-                [% ELSE -%]
-                    <p>[%|loc%]Many functions in Sympa require you to identify yourself to the system by logging in, using the login form to the left.[%END%]</p>
-                [% END -%]
-            [% END %]
-            <h2>[%|loc%]What would you like to do ?[%END%]</h2>
-        </article>
-    </main>
-
-[% IF top_menu %]
-    <section class="home-submenu"
-     role="navigation" aria-label="[%|loc%]Home Submenu[%END%]" >
-[%~ ELSE ~%]
-    <section class="medium-9 columns"
-     role="navigation" aria-label="[%|loc%]Home Submenu[%END%]" >
-[%~ END %]
-        <h1 class="hide">[%|loc%]Home Submenu[%END%]</h1>
-        [% IF user.email %]
-            [% IF top_menu %]
-                <ul class="row">
-            [%~ ELSE ~%]
-                <ul class="small-12 columns">
-            [%~ END %]
-                [% IF may_create_list %]
-                    <li class="small-12 medium-4 columns">
-                        <a href="[% 'my' | url_rel %]" title="[%|loc%]My lists[%END%]">
-                            <span class="fa-stack fa-5x">
-                                <i class="fa fa-circle fa-stack-2x "></i>
-                                <i class="fa fa-envelope fa-stack-1x"></i>
-                            </span>
-                            [%|loc%]My lists[%END%]
-                        </a>
-                    </li>
-                    <li class="small-12 medium-4 columns">
-                        <a href="[% 'create_list_request' | url_rel %]" title="[%|loc%]Create list[%END%]">
-                            <span class="fa-stack fa-5x">
-                                <i class="fa fa-circle fa-stack-2x "></i>
-                                <i class="fa fa-plus fa-stack-1x"></i>
-                            </span>
-                            [%|loc%]Create list[%END%]
-                        </a>
-                    </li>
-                    <li class="small-12 medium-4 columns">
-                        <a href="[% 'search_list_request' | url_rel %]" title="[%|loc%]Search for List(s)[%END%]">
-                            <span class="fa-stack fa-5x">
-                                <i class="fa fa-circle fa-stack-2x "></i>
-                                <i class="fa fa-search fa-stack-1x"></i>
-                            </span>
-                            [%|loc%]Search for List(s)[%END%]
-                        </a>
-                    </li>
-                [% ELSE %]
-                    <li class="small-12 medium-4 medium-offset-2 columns">
-                        <a href="[% 'my' | url_rel %]" title="[%|loc%]My lists[%END%]">
-                            <span class="fa-stack fa-5x">
-                                <i class="fa fa-circle fa-stack-2x "></i>
-                                <i class="fa fa-envelope fa-stack-1x"></i>
-                            </span>
-                            [%|loc%]My lists[%END%]
-                        </a>
-                    </li>
-                    <li class="small-12 medium-4 columns end">
-                        <a href="[% 'search_list_request' | url_rel %]" title="[%|loc%]Search for List(s)[%END%]">
-                            <span class="fa-stack fa-5x">
-                                <i class="fa fa-circle fa-stack-2x "></i>
-                                <i class="fa fa-search fa-stack-1x"></i>
-                            </span>
-                            [%|loc%]Search for List(s)[%END%]
-                        </a>
-                    </li>
-                [% END %]
-                </ul>
-        [% ELSE %]
-            [% IF top_menu %]
-                <ul class="row">
-            [%~ ELSE ~%]
-                <ul class="small-12 columns">
-            [%~ END %]
-                    <li class="small-12 columns">
-                        <a href="[% 'search_list_request' | url_rel %]" title="[%|loc%]Search for List(s)[%END%]">
-                            <span class="fa-stack fa-5x">
-                                <i class="fa fa-circle fa-stack-2x "></i>
-                                <i class="fa fa-search fa-stack-1x"></i>
-                            </span>
-                            [%|loc%]Search for List(s)[%END%]
-                        </a>
-                    </li>
-                </ul>
-        [% END %]
+            <form class="sympa-hero-search" action="[% path_cgi %]" method="post">
+                <fieldset>
+                    <input type="hidden" name="action" value="search_list" />
+                    <label class="show-for-sr" for="home_filter_list">[%|loc%]Search keywords:[%END%]</label>
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input id="home_filter_list" type="search" name="filter_list"
+                           placeholder="[%|loc%]Enter a list name[%END%]" />
+                    <button type="submit" name="action_search_list" class="button">[%|loc%]Search lists[%END%]</button>
+                </fieldset>
+            </form>
+        </div>
+        <div class="sympa-home-hero-art" aria-hidden="true"><i class="fa fa-envelopes-bulk"></i></div>
     </section>
+
+    <section class="sympa-section">
+        <div class="sympa-section-head">
+            <h2>[%|loc%]What would you like to do ?[%END%]</h2>
+        </div>
+        <div class="sympa-help-grid">
+            [% IF user.email %]
+                <a class="sympa-help-card" href="[% 'my' | url_rel %]">
+                    <span class="sympa-help-icon"><i class="fa fa-envelope" aria-hidden="true"></i></span>
+                    <strong>[%|loc%]My lists[%END%]</strong>
+                    <span>[%|loc%]My lists[%END%]</span>
+                </a>
+                [% IF may_create_list %]
+                    <a class="sympa-help-card" href="[% 'create_list_request' | url_rel %]">
+                        <span class="sympa-help-icon"><i class="fa fa-plus" aria-hidden="true"></i></span>
+                        <strong>[%|loc%]Create list[%END%]</strong>
+                        <span>[%|loc%]Request a List[%END%]</span>
+                    </a>
+                [% END %]
+                <a class="sympa-help-card" href="[% 'lists' | url_rel %]">
+                    <span class="sympa-help-icon"><i class="fa fa-compass" aria-hidden="true"></i></span>
+                    <strong>[%|loc%]Index of Lists[%END%]</strong>
+                    <span>[%|loc%]Search for List(s)[%END%]</span>
+                </a>
+                <a class="sympa-help-card" href="[% 'pref' | url_rel %]">
+                    <span class="sympa-help-icon"><i class="fa fa-cog" aria-hidden="true"></i></span>
+                    <strong>[%|loc%]My preferences[%END%]</strong>
+                    <span>[%|loc%]My preferences[%END%]</span>
+                </a>
+                <a class="sympa-help-card" href="[% 'help' | url_rel %]">
+                    <span class="sympa-help-icon"><i class="fa fa-book" aria-hidden="true"></i></span>
+                    <strong>[%|loc%]Documentation[%END%]</strong>
+                    <span>[%|loc%]Documentation[%END%]</span>
+                </a>
+            [% ELSE %]
+                <a class="sympa-help-card" href="[% 'lists' | url_rel %]">
+                    <span class="sympa-help-icon"><i class="fa fa-compass" aria-hidden="true"></i></span>
+                    <strong>[%|loc%]Index of Lists[%END%]</strong>
+                    <span>[%|loc%]Search for List(s)[%END%]</span>
+                </a>
+                [% IF use_passwd || sso.size || authentication_info_url ~%]
+                    <a class="sympa-help-card" href="[% 'login' | url_rel %]">
+                        <span class="sympa-help-icon"><i class="fa fa-arrow-right-to-bracket" aria-hidden="true"></i></span>
+                        <strong>[%|loc%]Login[%END%]</strong>
+                        <span>[%|loc%]Logging In[%END%]</span>
+                    </a>
+                [% END %]
+                <a class="sympa-help-card" href="[% 'help' | url_rel %]">
+                    <span class="sympa-help-icon"><i class="fa fa-book" aria-hidden="true"></i></span>
+                    <strong>[%|loc%]Documentation[%END%]</strong>
+                    <span>[%|loc%]Documentation[%END%]</span>
+                </a>
+            [% END %]
+        </div>
+    </section>
+
+    <div class="sympa-home-columns">
+        <section class="sympa-section">
+            <div class="sympa-section-head">
+                <h2>[%|loc%]How it works?[%END%]</h2>
+            </div>
+            <ol class="sympa-steps">
+                <li>
+                    <span class="sympa-step-num">1</span>
+                    <div>
+                        <strong>[%|loc%]Search for List(s)[%END%]</strong>
+                        <p>[%|loc%]Browse the list index or search lists by name and subject.[%END%]</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="sympa-step-num">2</span>
+                    <div>
+                        <strong>[%|loc%]Subscribe[%END%]</strong>
+                        <p>[%|loc%]Choose your subscription options and validate your subscription.[%END%]</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="sympa-step-num">3</span>
+                    <div>
+                        <strong>[%|loc%]Post[%END%]</strong>
+                        <p>[%|loc%]Send messages to the list and browse its archives and shared documents.[%END%]</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+        <aside class="sympa-info-panel">
+            <h2>[%|loc%]Documentation[%END%]</h2>
+            <p>[%|loc%]Documentation[%END%]</p>
+            <a class="button secondary" href="[% 'help' | url_rel %]">[%|loc%]Documentation[%END%]</a>
+        </aside>
+    </div>
+</main>
 <!-- end home.tt2 -->
