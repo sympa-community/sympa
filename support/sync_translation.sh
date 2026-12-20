@@ -8,7 +8,7 @@ SYMPA_PUSH_BRANCH="translation"
 TRANS_PROJECTS="sympa web_help terminology"
 TRANS_DIRECTORY=/var/lib/pootle/translations
 VIRTUALENV_USER="pootle"
-VIRTUALENV_SOURCE="$HOME"/env/bin/activate
+VIRTUALENV_SOURCE="${1:-$HOME/env}"/bin/activate
 
 function cmp_templates() {
     python <<'EOF' - "$1" "$2"
