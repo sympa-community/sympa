@@ -647,7 +647,8 @@ sub _compile_condition {
 
     ## The expression for regexp is tricky because we don't allow the '/'
     ## character (that indicates the end of the regexp
-    ## but we allow any number of \/ escape sequence)
+    ## but we allow any number of \/ escape sequence, including at the end
+    ## of the regexp)
     my @args;
     my %required_keys;
     pos $arguments = 0;
@@ -662,7 +663,7 @@ sub _compile_condition {
             |
             "[^,)]*"
             |
-            /([^/]*((\\/)*[^/]+))*/
+            /(?:[^/\\]|\\.)*/
             |
             (\w+)\.ldap
             |
