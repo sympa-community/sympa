@@ -1397,6 +1397,7 @@ while ($query = Sympa::WWW::FastCGI->new) {
 
     ## Action
     my $action = $in{'action'};
+    my $not_found;
     # Resolve alias.
     $action = $comm_aliases{$action}
         while $action
@@ -1455,6 +1456,7 @@ while ($query = Sympa::WWW::FastCGI->new) {
                 # To prevent sniffing lists, we no longer do.
                 add_stash('user', 'unknown_action');
                 wwslog('info', 'Unknown action %s', $action);
+                $not_found = 1;
 
                 delete $param->{'list'};
                 $action = Conf::get_robot_conf($robot, 'default_home');
@@ -1619,6 +1621,7 @@ while ($query = Sympa::WWW::FastCGI->new) {
 
     } elsif ($rss) {
         ## Send RSS
+        print "Status: 404 Not Found\n" if $not_found;
         print "Cache-control: no-cache\n";
         print "Content-Type: application/rss+xml; charset=utf-8\n\n";
 
@@ -1658,6 +1661,7 @@ while ($query = Sympa::WWW::FastCGI->new) {
                 Sympa::Tools::Text::encode_html($error);
         }
     } elsif ($ajax) {
+        print "Status: 404 Not Found\n" if $not_found;
         print "Cache-control: no-cache\n";
         print "Content-Type: text/html; charset=utf-8\n\n";
 
@@ -1715,7 +1719,7 @@ while ($query = Sympa::WWW::FastCGI->new) {
         _redirect($param->{'redirect_to'});
     } else {
         prepare_report_user();
-        send_html('main.tt2');
+        send_html('main.tt2', $not_found);
     }
 
     # Exit if wwsympa.fcgi itself has changed.
@@ -2143,7 +2147,7 @@ sub check_action_parameters {
 
 ## Send HTML output
 sub send_html {
-    my $tt2_file = shift;
+    my ($tt2_file, $not_found) = @_;
 
     # Send HTTP header
 
@@ -2263,7 +2267,7 @@ sub send_html {
             and ref $error
             and $error->type eq 'file') {
             # "Not Found" response for random help page.
-            print "Status: 404 Not Found\n";
+            $not_found = 1;
 
             $error = $error->as_string;
         } else {
@@ -2309,6 +2313,8 @@ sub send_html {
         "<form$attrs>";
     }egisx;
 
+    print "Status: 404 Not Found\n"
+        if $not_found and $param->{'action'} ne 'crash';
     print $output;
 }
 
