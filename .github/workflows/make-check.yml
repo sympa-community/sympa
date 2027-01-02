@@ -38,6 +38,8 @@ jobs:
           sudo apt update -y
           sudo apt install -y gettext 
           sudo apt install -y autopoint
+          # For Crypt-OpenSSL-X509 with Perl <= 5.32
+          sudo apt install -y libnsl-dev
       - name: Install dependencies for macOS
         if: runner.os == 'macOS'
         run: |
