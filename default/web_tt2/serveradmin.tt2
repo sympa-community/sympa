@@ -1,15 +1,39 @@
 <!-- serveradmin.tt2 -->
 
 [% IF subaction == '' or subaction == 'm_lists' %]
-    <h2>[%|loc%]Lists[%END%]</h2>
-
-    <h3>[%|loc%]Information[%END%]</h3>
-        <ul>
-            <li><a href="[% 'get_pending_lists' | url_rel %]">[%|loc%]View Pending (Requested) lists[%END%]</a></li>
-            <li><a href="[% 'get_closed_lists' | url_rel %]">[%|loc%]View Closed Lists[%END%]</a></li>
-            <li><a href="[% 'get_latest_lists' | url_rel %]">[%|loc%]View Lists sorted by Creation Date[%END%]</a></li>
-            <li><a href="[% 'get_inactive_lists' | url_rel %]">[%|loc%]View Lists sorted by Last Message Date[%END%]</a></li>
-       </ul>
+    <section class="sympa-section">
+        <div class="sympa-section-head">
+            <h2>[%|loc%]Lists[%END%]</h2>
+        </div>
+        <div class="sympa-admin-config-panel">
+            <ul class="sympa-link-list sympa-admin-config-links">
+                <li>
+                    <a href="[% 'get_pending_lists' | url_rel %]">
+                        <span><i class="fa fa-hourglass-half" aria-hidden="true"></i> [%|loc%]View Pending (Requested) lists[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'get_closed_lists' | url_rel %]">
+                        <span><i class="fa fa-lock" aria-hidden="true"></i> [%|loc%]View Closed Lists[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'get_latest_lists' | url_rel %]">
+                        <span><i class="fa fa-clock" aria-hidden="true"></i> [%|loc%]View Lists sorted by Creation Date[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'get_inactive_lists' | url_rel %]">
+                        <span><i class="fa fa-clock-rotate-left" aria-hidden="true"></i> [%|loc%]View Lists sorted by Last Message Date[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
 [% END %]
 
 [% IF main_robot %]
@@ -262,7 +286,7 @@
 [% IF subaction == 'stats' ~%]
     <h2>[%|loc(domain)%]Virtual domain %1 statistics[%END%]</h2>
     <p>[%|loc%]This page displays overall information regarding the activity on this virtual domain.[%END%]</p>
-    <div class="columns">
+    <div class="sympa-stats-list">
     [% PROCESS stats.tt2 %]
     </div>
 [%~ END %]

@@ -1,108 +1,194 @@
 <!-- admin.tt2 -->
-<h2>[%|loc%]Casual administration[%END%]</h2>
-<ul>
-    [% IF is_listmaster || is_owner %]
-        <li>
-            <strong><a href="[% 'edit_list_request' | url_rel([list]) %]">[%|loc%]Edit List Config:[%END%]</a></strong>
-            [%|loc%]It must be used with care. It allows you to modify some of the list parameters. The list of parameters you can modify depends on your privilege.[%END%]
-        </li>
-    [% END %]
-    [% IF is_listmaster || is_owner || may_del %]
-        <li>
-            <strong><a href="[% 'review' | url_rel([list]) %]">[%|loc%]Manage Subscribers:[%END%]</a></strong>
-            [%|loc%]Allows you to add or delete list members, moderate subscriptions, and so on.[%END%]
-        </li>
-        [% IF conf.use_blocklist != 'none' %]
-            <li>
-                <strong><a href="[% 'blocklist' | url_rel([list]) %]" >[%|loc%]Blocklist:[%END%]</a></strong>
-                [%|loc%]Handles the set of black-listed mail addresses for this list.[%END%]
-            </li>
-        [% END %]
-    [% END %]
-    [% IF is_listmaster || is_owner %]
-        [% IF is_archived %]
-            <li>
-                <strong><a href="[% 'arc_manage' | url_rel([list]) %]">[%|loc%]Manage archives:[%END%]</a></strong>
-                [%|loc%]Allows you to download and delete list archives.[%END%]
-            </li>
-        [% END %]
-        [% IF is_listmaster || is_owner  || ( is_editor && may_review ) %]
-            <li>
-                <strong><a href="[% 'reviewbouncing' | url_rel([list]) %]">[%|loc%]Bounces:[%END%]</a></strong>
-                [%|loc%]Manage non-delivery reports (also called bounces).[%END%]
-            </li>
-        [% END %]
-        [% IF is_priv || is_listmaster %]
-            <li>
-                <strong><a href="[% 'viewlogs' | url_rel([list]) %]">[%|loc%]Logs:[%END%]</a></strong>
-                [%|loc%]A tool for exploring the list logs.[%END%]
-            </li>
-        [% END %]
-    [% END %]
-</ul>
+[% IF is_listmaster || is_owner %]
+<section class="sympa-section">
+    <div class="sympa-section-head">
+        <h2>[%|loc%]Casual administration[%END%]</h2>
+    </div>
+    <div class="sympa-admin-layout">
+        <div class="sympa-admin-menu">
+            <a class="sympa-admin-menu-item" href="[% 'review' | url_rel([list,'owner']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-user-tie" aria-hidden="true"></i></span>
+                <span>[%|loc%]Manage owners[%END%]</span>
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+            </a>
+            <a class="sympa-admin-menu-item" href="[% 'review' | url_rel([list,'editor']) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-user-shield" aria-hidden="true"></i></span>
+                <span>[%|loc%]Manage moderators[%END%]</span>
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+            </a>
+            [% IF is_archived %]
+                <a class="sympa-admin-menu-item" href="[% 'arc_manage' | url_rel([list]) %]">
+                    <span class="sympa-tool-icon"><i class="fa fa-box-archive" aria-hidden="true"></i></span>
+                    <span>[%|loc%]Manage archives[%END%]</span>
+                    <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            [% END %]
+            [% IF is_priv || is_listmaster %]
+                <a class="sympa-admin-menu-item" href="[% 'viewlogs' | url_rel([list]) %]">
+                    <span class="sympa-tool-icon"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i></span>
+                    <span>[%|loc%]Logs[%END%]</span>
+                    <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            [% END %]
+            <a class="sympa-admin-menu-item" href="[% 'stats' | url_rel([list]) %]">
+                <span class="sympa-tool-icon"><i class="fa fa-chart-line" aria-hidden="true"></i></span>
+                <span>[%|loc%]Statistics[%END%]</span>
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <section class="sympa-admin-config-panel">
+            <h3>
+                <a href="[% 'edit_list_request' | url_rel([list]) %]">
+                    [%|loc%]Edit List Config[%END%]
+                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </h3>
+            <ul class="sympa-link-list sympa-admin-config-links">
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'description']) %]">
+                        <span><i class="fa fa-pen" aria-hidden="true"></i> [%|loc%]Modify list subject and visibility[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'sending']) %]">
+                        <span><i class="fa fa-paper-plane" aria-hidden="true"></i> [%|loc%]Change who can post to this list[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'command']) %]">
+                        <span><i class="fa fa-user-shield" aria-hidden="true"></i> [%|loc%]Change who can (un)subscribe and view list information[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'data_source']) %]">
+                        <span><i class="fa fa-database" aria-hidden="true"></i> [%|loc%]Data Sources Configuration[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'archives']) %]">
+                        <span><i class="fa fa-box-archive" aria-hidden="true"></i> [%|loc%]Change settings for who can view archives[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'dkim']) %]">
+                        <span><i class="fa fa-key" aria-hidden="true"></i> [%|loc%]DKIM/DMARC/ARC[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'editfile' | url_rel([list,'description_templates']) %]">
+                        <span><i class="fa fa-file-lines" aria-hidden="true"></i> [%|loc%]List description/homepage[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'editfile' | url_rel([list,'message_templates']) %]">
+                        <span><i class="fa fa-file-code" aria-hidden="true"></i> [%|loc%]Message templates[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="[% 'edit_list_request' | url_rel([list,'other']) %]">
+                        <span><i class="fa fa-sliders" aria-hidden="true"></i> [%|loc%]Miscellaneous[%END%]</span>
+                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
+</section>
+[% END %]
 
 [% IF is_listmaster || is_owner || is_privileged_owner %]
-    <h2>[%|loc%]Drastic operations[%END%]</h2>
+    <section class="sympa-danger-zone">
+        <h2>[%|loc%]Drastic operations[%END%]</h2>
+        <div class="sympa-danger-grid">
+            [% IF is_privileged_owner %]
+                [% IF list_conf.status == 'closed' ~%]
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]This list is currently closed. Clicking this button will make it active again.[%END%]</p>
+                        <form name="manage_list_status" action="[% path_cgi %]" method="post">
+                            <div>
+                                <input class="MainMenuLinks" type="submit" name="action_open_list" value="[%|loc%]Restore List[%END%]" />
+                                <input type="hidden" name="previous_action" value="[% action %]"/>
+                                <input type="hidden" name="list" value="[% list %]"/>
+                            </div>
+                        </form>
+                    </article>
+                [%~ ELSIF is_included ~%]
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]Closing or renaming this list is impossible, because it is included by other mailing list(s).[%END%]</p>
+                        <a class="button" href="[% 'including_lists' | url_rel([list]) %]">
+                            [%|loc(list)%]View lists including %1[%END%]
+                        </a>
+                    </article>
+                [%~ ELSE ~%]
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]Completely removes the current list. Listmaster privileges are required to restore a list once it has been removed.[%END%]</p>
+                        <form name="manage_list_status" action="[% path_cgi %]" method="post">
+                            <div>
+                                <input class="MainMenuLinks button alert" type="submit" name="action_close_list" value="[%|loc%]Remove List[%END%]" />
+                                <input type="hidden" name="list" value="[% list %]"/>
+                            </div>
+                        </form>
+                    </article>
+                [%~ END %]
+                [% IF may_create_list && ! is_included ~%]
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]Allows you to change this list's name. Everything related to the list will be renamed, including the mail aliases and the web archives.[%END%]</p>
+                        <form name="manage_list_name" action="[% path_cgi %]" method="post">
+                            <fieldset>
+                                <input class="MainMenuLinks button secondary" type="submit" name="action_rename_list_request" value="[%|loc%]Rename List[%END%]"/>
+                                <input type="hidden" name="list" value="[% list %]"/>
+                            </fieldset>
+                        </form>
+                    </article>
+                [%~ END ~%]
+            [% END %]
 
-    [% IF is_privileged_owner %]
-        [% IF list_conf.status == 'closed' ~%]
-            <form name="manage_list_status" action="[% path_cgi %]" method="post">
-                <div>
-                    <input class="MainMenuLinks" type="submit" name="action_open_list" value="[%|loc%]Restore List[%END%]" />
-                    [%|loc%]This list is currently closed. Clicking this button will make it active again.[%END%]
-                    <input type="hidden" name="previous_action" value="[% action %]"/>
-                    <input type="hidden" name="list" value="[% list %]"/>
-                </div>
-            </form>
-        [%~ ELSIF is_included ~%]
-            <p>
-                [%|loc%]Closing or renaming this list is impossible, because it is included by other mailing list(s).[%END%]
-                <br />
-                <a class="button" href="[% 'including_lists' | url_rel([list]) %]">
-                    [%|loc(list)%]View lists including %1[%END%]
-                </a>
-            </p>
-        [%~ ELSE ~%]
-            <form name="manage_list_status" action="[% path_cgi %]" method="post">
-                <div>
-                    <input class="MainMenuLinks" type="submit" name="action_close_list" value="[%|loc%]Remove List[%END%]" />
-                    [%|loc%]Completely removes the current list. Listmaster privileges are required to restore a list once it has been removed.[%END%]
-                    <input type="hidden" name="list" value="[% list %]"/>
-                </div>
-            </form>
-        [%~ END %]
-        [% IF may_create_list && ! is_included ~%]
-            <form name="manage_list_name" action="[% path_cgi %]" method="post">
-                <fieldset>
-                    <input class="MainMenuLinks" type="submit" name="action_rename_list_request" value="[%|loc%]Rename List[%END%]"/>
-                    [%|loc%]Allows you to change this list's name. Everything related to the list will be renamed, including the mail aliases and the web archives.[%END%]
-                    <input type="hidden" name="list" value="[% list %]"/>
-                </fieldset>
-            </form>
-        [%~ END ~%]
-    [% END %]
-
-    [% IF is_shared_allowed && (is_listmaster || is_owner) %]
-        <form name="manage_shared_status" action="[% path_cgi %]" method="post">
-            <div>
+            [% IF is_shared_allowed && (is_listmaster || is_owner) %]
                 [% IF shared == 'none' %]
-                    <input class="MainMenuLinks" type="submit" name="action_d_admin" value="[%|loc%]Create Shared[%END%]"/>
-                    [%|loc%]Initializes the shared document web space.[%END%]
-                    <input type="hidden" name="list" value="[% list %]"/>
-                    <input type="hidden" name="d_admin" value="create"/>
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]Initializes the shared document web space.[%END%]</p>
+                        <form name="manage_shared_status" action="[% path_cgi %]" method="post">
+                            <div>
+                                <input class="MainMenuLinks" type="submit" name="action_d_admin" value="[%|loc%]Create Shared[%END%]"/>
+                                <input type="hidden" name="list" value="[% list %]"/>
+                                <input type="hidden" name="d_admin" value="create"/>
+                            </div>
+                        </form>
+                    </article>
                 [% ELSIF shared == 'exist' %]
-                    <input class="MainMenuLinks" type="submit" name="action_d_admin" value="[%|loc%]Delete Shared[%END%]" />
-                    [%|loc%]Closes the shared document web space. It can be restored using "Restore shared" button.[%END%]
-                    <input type="hidden" name="list" value="[% list %]"/>
-                    <input type="hidden" name="d_admin" value="delete"/>
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]Closes the shared document web space. It can be restored using "Restore shared" button.[%END%]</p>
+                        <form name="manage_shared_status" action="[% path_cgi %]" method="post">
+                            <div>
+                                <input class="MainMenuLinks button alert" type="submit" name="action_d_admin" value="[%|loc%]Delete Shared[%END%]" />
+                                <input type="hidden" name="list" value="[% list %]"/>
+                                <input type="hidden" name="d_admin" value="delete"/>
+                            </div>
+                        </form>
+                    </article>
                 [% ELSIF shared == 'deleted' %]
-                    <input class="MainMenuLinks" type="submit" name="action_d_admin" value="[%|loc%]Restore Shared[%END%]"/>
-                    [%|loc%]Restores the previously closed shared document web space.[%END%]
-                    <input type="hidden" name="list" value="[% list %]"/>
-                    <input type="hidden" name="d_admin" value="restore"/>
+                    <article class="sympa-danger-item">
+                        <p>[%|loc%]Restores the previously closed shared document web space.[%END%]</p>
+                        <form name="manage_shared_status" action="[% path_cgi %]" method="post">
+                            <div>
+                                <input class="MainMenuLinks" type="submit" name="action_d_admin" value="[%|loc%]Restore Shared[%END%]"/>
+                                <input type="hidden" name="list" value="[% list %]"/>
+                                <input type="hidden" name="d_admin" value="restore"/>
+                            </div>
+                        </form>
+                    </article>
                 [% END %]
-            </div>
-        </form>
-    [% END %]
+            [% END %]
+        </div>
+    </section>
 [% END %]
 <!-- end admin.tt2 -->

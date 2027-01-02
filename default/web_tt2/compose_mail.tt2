@@ -1,23 +1,38 @@
 <!-- compose_mail.tt2 -->
-<form class="noborder" action="[% path_cgi %]" method="post" name="compose_mail" enctype="multipart/form-data">
+<form class="noborder sympa-compose-form" action="[% path_cgi %]" method="post" name="compose_mail" enctype="multipart/form-data">
     <fieldset>
-        [%|loc(user.email)%]From: %1[%END%]<br />
-        [% mailto = BLOCK ~%]
-            [% to | mailto(to) | obfuscate(listconf.spam_protection) %]
-        [%~END~%]
-        [%|loc(mailto)%]To: %1[%END%]<br />
-        <label for="subject">
-            [%|loc%]Subject:[%END%]
-        </label>
-        <input id="subject" type="text" size="45" name="subject"
-         value="[% subject %]" />
+        <div class="sympa-compose-meta">
+            <p class="sympa-compose-fromto">
+                <span>
+                    <i class="fa fa-user" aria-hidden="true"></i>
+                    [%|loc(user.email)%]From: %1[%END%]
+                </span>
+                [% mailto = BLOCK ~%]
+                    [% to | mailto(to) | obfuscate(listconf.spam_protection) %]
+                [%~END~%]
+                <span>
+                    <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                    [%|loc(mailto)%]To: %1[%END%]
+                </span>
+            </p>
+        </div>
+
+        <div class="sympa-field">
+            <label for="subject">
+                [%|loc%]Subject:[%END%]
+            </label>
+            <input id="subject" type="text" size="45" name="subject"
+             value="[% subject %]" />
+        </div>
+
         [% IF subaction == "html_news_letter" %]
             <input type="hidden" name="html_news_letter" value="[% subaction %]" />
         [% END %]
         <input type="hidden" name="action" value="send_mail"/>
-        <input class="MainMenuLinks" type="submit" name="sub_action_sendmailtolist" value="[%|loc%]Send to list[%END%]" [%- IF topic_required -%] onclick="return checkbox_check_topic(compose_mail)" [% END %]/>
-        <input class="MainMenuLinks" type="submit" name="sub_action_sendmailtome" value="[%|loc%]Send to me[%END%]" [%- IF topic_required -%] onclick="return checkbox_check_topic(compose_mail)" [% END %]/>
-        <br />
+        <div class="sympa-form-actions sympa-compose-actions">
+            <input class="MainMenuLinks button" type="submit" name="sub_action_sendmailtolist" value="[%|loc%]Send to list[%END%]" [%- IF topic_required -%] onclick="return checkbox_check_topic(compose_mail)" [% END %]/>
+            <input class="MainMenuLinks button secondary" type="submit" name="sub_action_sendmailtome" value="[%|loc%]Send to me[%END%]" [%- IF topic_required -%] onclick="return checkbox_check_topic(compose_mail)" [% END %]/>
+        </div>
 
         <input type="hidden" name="in_reply_to" value="[% in_reply_to %]" />
         <input type="hidden" name="message_id" value="[% message_id %]" />
@@ -35,54 +50,59 @@
         <input type="hidden" name="to" value="[% stringto %]" />
 
         [% IF request_topic %]
-            <br />
-            [%|loc%]This list is configured to require topic(s).[%END%]
-            <br />
-            [%|loc%]Please select one or more topic(s) that corresponds to your message:[%END%]
-            <br />
-            [% FOREACH t = available_topics %]
-                <input id="topic_[%t.name%]" type="checkbox" name="topic_[%t.name%]" value="1"/>
-                <label for="topic_[%t.name%]">[% t.title %]</label>
-                <br />
-            [% END %]
-            <br />
-        [%  END %]
+            <fieldset class="sympa-field-group sympa-compose-topics">
+                <legend>[%|loc%]This list is configured to require topic(s).[%END%]</legend>
+                <p>[%|loc%]Please select one or more topic(s) that corresponds to your message:[%END%]</p>
+                <div class="sympa-check-grid">
+                    [% FOREACH t = available_topics %]
+                        <div class="sympa-inline-check">
+                            <input id="topic_[%t.name%]" type="checkbox" name="topic_[%t.name%]" value="1"/>
+                            <label for="topic_[%t.name%]">[% t.title %]</label>
+                        </div>
+                    [% END %]
+                </div>
+            </fieldset>
+        [% END %]
 
         [% IF !subaction %]
             [% balise_email = '['_'%'_' user.email '_'%'_']' %]
             [% balise_fingerprint = '['_'%'_' user.fingerprint '_'%'_']' %]
-            <textarea name="body" id="body" cols="80" rows="25">[% body %]</textarea>
-            <br />
+            <div class="sympa-field sympa-compose-body">
+                <label for="body">[%|loc%]Message[%END%]</label>
+                <textarea name="body" id="body" cols="80" rows="25">[% body %]</textarea>
+            </div>
 
             [% IF listconf.personalization_feature == 'on' && listconf.personalization.web_apply_on == 'all' %]
-                <br />
-                <b>[%|loc%]Messages customization: use the template syntax:[%END%] <a href="http://www.tt2.org">TT2</a></b>
-                <br />
-                [%|loc%]Below are some examples of TT2 parameters usable in messages.[%END%]
-                <br />
-                <ul>
-                    <li> <b>[&#37; listname &#37;]</b>[%|loc%]: the list name; always available.[%END%]</li>
-                    <li> <b>[&#37; domain &#37;]</b>[%|loc%]: the name of the host the list is installed on; always available.[%END%]</li>
-                    <li> <b>[&#37; user.email &#37;]</b>[%|loc%]: the user email; always available.[%END%]</li>
-                    <li> <b>[&#37; user.gecos &#37;]</b>[%|loc%]: the user name associated to her email; always available.[%END%]</li>
-                    <li> <b>[&#37; user.attrib.title &#37;]</b>[%|loc%]: can be anything you like; available if you defined a user custom attribute named "title" (see the list configuration, section "Miscellaneous").[%END%]</li>
-                    <li> <b>[&#37; user.attrib.name &#37;]</b>[%|loc%]: can be anything you like; available if you defined a user custom attribute named "name".[%END%]</li>
-                    <li> <b>[&#37; user.attrib.organization &#37;]</b>[%|loc%]: can be anything you like; available if you defined a user custom attribute named "organization".[%END%]</li>
-                </ul>
+                <aside class="sympa-compose-help">
+                    <p><strong>[%|loc%]Messages customization: use the template syntax:[%END%] <a href="http://www.tt2.org">TT2</a></strong></p>
+                    <p>[%|loc%]Below are some examples of TT2 parameters usable in messages.[%END%]</p>
+                    <ul>
+                        <li> <b>[&#37; listname &#37;]</b>[%|loc%]: the list name; always available.[%END%]</li>
+                        <li> <b>[&#37; domain &#37;]</b>[%|loc%]: the name of the host the list is installed on; always available.[%END%]</li>
+                        <li> <b>[&#37; user.email &#37;]</b>[%|loc%]: the user email; always available.[%END%]</li>
+                        <li> <b>[&#37; user.gecos &#37;]</b>[%|loc%]: the user name associated to her email; always available.[%END%]</li>
+                        <li> <b>[&#37; user.attrib.title &#37;]</b>[%|loc%]: can be anything you like; available if you defined a user custom attribute named "title" (see the list configuration, section "Miscellaneous").[%END%]</li>
+                        <li> <b>[&#37; user.attrib.name &#37;]</b>[%|loc%]: can be anything you like; available if you defined a user custom attribute named "name".[%END%]</li>
+                        <li> <b>[&#37; user.attrib.organization &#37;]</b>[%|loc%]: can be anything you like; available if you defined a user custom attribute named "organization".[%END%]</li>
+                    </ul>
+                </aside>
             [% END %]
-        [%  END %]
-        [% IF subaction == "html_news_letter" %]
-            <br />
-            <h3>[%|loc%]Select the source of your HTML newsletter[%END%]</h3>
+        [% END %]
 
-            <label for="url"><strong>[%|loc%]Send the page from the following URL:[%END%] </strong></label>
-            <input id="url" type="text" size="55" name="url" value="[% url %]" />
-            <p>
-                <strong>[%|loc%]OR[%END%]</strong>
-            </p>
-            <label for="uploaded_file">[%|loc%]<strong>Send an HTML file from your computer:[%END%] </strong></label>
-            <input id="uploaded_file" type="file" size="45" name="uploaded_file"/>
-        [%  END %]
+        [% IF subaction == "html_news_letter" %]
+            <fieldset class="sympa-field-group sympa-compose-newsletter">
+                <legend>[%|loc%]Select the source of your HTML newsletter[%END%]</legend>
+                <div class="sympa-field">
+                    <label for="url"><strong>[%|loc%]Send the page from the following URL:[%END%]</strong></label>
+                    <input id="url" type="text" size="55" name="url" value="[% url %]" />
+                </div>
+                <p class="sympa-compose-or"><strong>[%|loc%]OR[%END%]</strong></p>
+                <div class="sympa-field">
+                    <label for="uploaded_file">[%|loc%]<strong>Send an HTML file from your computer:[%END%]</strong></label>
+                    <input id="uploaded_file" type="file" size="45" name="uploaded_file"/>
+                </div>
+            </fieldset>
+        [% END %]
     </fieldset>
 </form>
 <!-- end compose_mail.tt2 -->

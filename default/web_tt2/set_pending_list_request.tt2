@@ -18,21 +18,27 @@
                     <input type="hidden" name="list" value="[% list %]" />
                     <input type="hidden" name="serial" value="[% list_serial %]" />
 
-                    <ul id="set_pending_radio">
-                        <li>
-                            <input id="action_close" type="radio" name="action" value="close_list" />
-                            <label for="action_close">[%|loc%]Close it[%END%]</label>
-                        </li>
-                        <li>
-                            <input id="action_open" type="radio" name="action" value="open_list" />
-                            <label for="action_open">[%|loc%]Install it[%END%]</label>
-                        </li>
-                    </ul>
                     <input type="hidden" name="mode" value="install" />
                     <input type="hidden" name="previous_action" value="[% action %]" />
-                    <input class="MainMenuLinks" type="submit" value="[%|loc%]submit[%END%]" />
-                    <input id="notify" type="checkbox" name="notify" checked="checked" />
-                    <label for="notify">[%|loc%]notify owner[%END%]</label>
+                    <div class="sympa-radio-cards sympa-pending-choices">
+                        <label class="sympa-radio-card" for="action_close">
+                            <input id="action_close" type="radio" name="action" value="close_list" />
+                            <span><strong>[%|loc%]Close it[%END%]</strong></span>
+                        </label>
+                        <label class="sympa-radio-card" for="action_open">
+                            <input id="action_open" type="radio" name="action" value="open_list" />
+                            <span><strong>[%|loc%]Install it[%END%]</strong></span>
+                        </label>
+                    </div>
+                    <div class="sympa-pending-actions">
+                        <div class="sympa-inline-check">
+                            <input id="notify" type="checkbox" name="notify" checked="checked" />
+                            <label for="notify">[%|loc%]notify owner[%END%]</label>
+                        </div>
+                        <div>
+                            <input class="button" type="submit" value="[%|loc%]submit[%END%]" />
+                        </div>
+                    </div>
                 </fieldset>
             </form>
         </div>

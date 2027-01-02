@@ -1,63 +1,45 @@
 <!-- header.tt2 -->
-<header>
-    <div class="title-bar"
-         data-responsive-toggle="sympa-top-bar" data-hide-for="medium">
-        <span class="menu-text" aria-hidden="true">
-            [% IF conf.logo_html_definition ~%]
+<header class="sympa-header">
+    <div class="top-bar">
+        [% IF conf.logo_html_definition ~%]
+            <div class="sympa-brand">
                 [% conf.logo_html_definition %]
-            [%~ ELSE ~%]
-                <a href="[% conf.wwsympa_url %]" title="[% conf.wwsympa_url %]">
-                    <img src="[% icons_url %]/logo_sympa.png" alt="[%|loc%]SYMPA logo[%END%]" />
+            </div>
+        [%~ ELSE ~%]
+            <a class="sympa-brand" href="[% conf.wwsympa_url %]" title="[% conf.wwsympa_url %]">
+                <img src="[% icons_url %]/logo_sympa.png" alt="[%|loc%]SYMPA logo[%END%]" />
+                <span class="sympa-brand-name">[%|loc%]Sympa[%END%]</span>
+            </a>
+        [%~ END %]
+
+        <nav class="sympa-main-nav" aria-label="[%|loc%]Sympa Menu[%END%]">
+            <ul class="menu">
+                [% PROCESS 'sympa_menu.tt2' %]
+            </ul>
+        </nav>
+
+        <div class="sympa-account-zone">
+            [% IF user.email ~%]
+                <details class="sympa-account">
+                    <summary>
+                        <span class="sympa-avatar" aria-hidden="true"><i class="fa fa-user"></i></span>
+                        <span class="sympa-account-name">[% user.gecos || user.email %]</span>
+                        <i class="fa fa-chevron-down sympa-account-caret" aria-hidden="true"></i>
+                    </summary>
+                    <div class="sympa-menu-panel">
+                        <div class="sympa-menu-panel-head">
+                            <strong>[% user.gecos || user.email %]</strong>
+                            <span>[% user.email %]</span>
+                        </div>
+                        [% PROCESS 'user_menu.tt2' %]
+                    </div>
+                </details>
+            [%~ ELSIF use_passwd || sso.size || authentication_info_url ~%]
+                <a class="button secondary small" href="[% 'login' | url_rel %]">
+                    <i class="fa fa-arrow-right-to-bracket" aria-hidden="true"></i> [%|loc%]Login[%END%]
                 </a>
             [%~ END %]
-        </span>
-        <div class="title-bar-right">
-            <div class="title-bar-title" id="sympa-top-bar-title">
-                <span>[%|loc%]Sympa Menu[%END%]</span>
-            </div>
-            <a class="menu-icon" href="#" data-toggle="sympa-top-bar"></a>
         </div>
     </div>
-
-    <nav class="top-bar" id="sympa-top-bar"
-     role="navigation" aria-labelledby="sympa-top-bar-title">
-        <ul class="top-bar-left medium-2 columns show-for-medium">
-            <li class="name">
-                <span class="menu-text">
-                    [% IF conf.logo_html_definition ~%]
-                        [% conf.logo_html_definition %]
-                    [%~ ELSE ~%]
-                        <a href="[% conf.wwsympa_url %]" title="[% conf.wwsympa_url %]">
-                            <img src="[% icons_url %]/logo_sympa.png" alt="[%|loc%]SYMPA logo[%END%]" />
-                        </a>
-                    [%~ END %]
-                </span>
-            </li>
-        </ul>
-
-        <menu class="top-bar-right">
-            <ul class="vertical medium-horizontal menu" data-responsive-menu="drilldown medium-dropdown">
-                [% PROCESS 'sympa_menu.tt2' %]
-                [%# login banner or login button ~%]
-                [% IF user.email ~%]
-                    <li>
-                        <a href="#">
-                            <i class="fa fa-user"></i> [% user.gecos || user.email %]
-                        </a>
-                        <ul class="vertical menu">
-                            [% PROCESS 'user_menu.tt2' %]
-                        </ul>
-                    </li>
-                [%~ ELSIF use_passwd || sso.size || authentication_info_url ~%]
-                    [% PROCESS 'login_menu.tt2' %]
-                [%~ END %]
-            </ul>
-        </menu>
-    </nav>
-    [% IF not list ~%]
-        <h1 class="row">[% main_title %]</h1>
-    [%~ ELSE ~%]
-        <h1 class="medium-offset-3 medium-9 columns">[% main_title %]</h1>
-    [%~ END %]
 </header>
 <!-- end header.tt2 -->

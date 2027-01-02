@@ -1,4 +1,11 @@
 <!-- error.tt2 -->
+[% SET has_displayable_errors = 0 ~%]
+[% IF intern_errors && intern_errors.size ~%][% SET has_displayable_errors = 1 ~%][% END ~%]
+[% IF auth_errors && auth_errors.size ~%][% SET has_displayable_errors = 1 ~%][% END ~%]
+[% FOREACH u_err = user_errors ~%]
+    [% IF u_err.msg != 'empty_archives' ~%][% SET has_displayable_errors = 1 ~%][% END ~%]
+[% END ~%]
+[% IF has_displayable_errors ~%]
 <div id="ErrorMsg" class="reveal medium" data-reveal
      aria-labelledby="[%|loc%]Error[%END%]" aria-hidden="true" role="dialog">
     <div class="alert-box alert radius">
@@ -21,6 +28,7 @@
         [%#### USER    ERROR     -%]
         [%###################-%]
         [% FOREACH u_err = user_errors %]
+            [% NEXT IF u_err.msg == 'empty_archives' ~%]
             [%|loc(u_err.action)%]ERROR (%1) [%END-%] -
 
             [% error_msg = BLOCK ~%]
@@ -37,8 +45,8 @@
                     [% INCLUDE "${u_err.msg}" %]
                 [%~ CATCH ~%]
                     [% u_err.msg %]
-                [%~ END %]
-            [%~ END %]
+                [%~ END ~%]
+            [%~ END ~%]
             <br />
         [% END %]
 
@@ -69,4 +77,5 @@
         [%# Close button will be inserted here. ~%]
     </div>
 </div>
+[% END ~%]
 <!-- end error.tt2 -->

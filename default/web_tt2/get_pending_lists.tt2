@@ -1,40 +1,66 @@
 <!-- get_pending_lists.tt2 -->
+[% view_base_url = action | url_rel %]
 
 <form name="myform" action="[% path_cgi %]" method="post">
     <fieldset>
         <h2>[%|loc%]Pending lists[%END%]</h2>
 
-        [% IF pending.size %]
-            <table class="responsive table_style">
-                <caption>[%|loc%]Pending lists[%END%]</caption>
-                <tr class="color_light">
-                    <th id="h_name">[%|loc%]list name[%END%]</th>
-                    <th id="h_subject">[%|loc%]list subject[%END%]</th>
-                    <th id="h_owner">[%|loc%]Requested by[%END%]</th>
-                    <th id="h_date">[%|loc%]Requested date[%END%]</th>
-                </tr>
+        <div class="sympa-result-bar">
+            [% PROCESS list_view_switch.tt2 %]
+        </div>
 
-                [% FOREACH list = pending %]
-                    [% IF dark == '1' %]
-                        <tr>[% SET dark = 0 %]
-                    [% ELSE %]
-                        <tr class="color0">[% SET dark = 1 %]
-                    [% END %]
-
-                            <td headers="h_name">
-                                <a href="[% 'set_pending_list_request' | url_rel([list.key]) %]">
-                                    [% list.key %]
-                                </a>
-                            </td>
-                            <td headers="h_subject">[% list.value.subject %]</td>
-                            <td headers="h_owner">[% list.value.by %]</td>
-                            <td headers="h_date">[% list.value.date_epoch | optdesc('unixtime') %]</td>
-                        </tr>
-                [% END %]
-            </table>
-        [% ELSE %]
-            <p class="small-12 medium-8 medium-centered columns alert-box info text-center">[%|loc%] No pending lists[%END%]</p>
-        [% END %]
+        [% IF pending.size ~%]
+            [% IF list_view_mode == 'table' ~%]
+                <div class="sympa-table-wrap">
+                    <table class="listOfItems sympa-lists-table">
+                        <caption class="show-for-sr">[%|loc%]Pending lists[%END%]</caption>
+                        <thead>
+                            <tr>
+                                <th>[%|loc%]list name[%END%]</th>
+                                <th>[%|loc%]list subject[%END%]</th>
+                                <th>[%|loc%]Requested by[%END%]</th>
+                                <th>[%|loc%]Requested date[%END%]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            [% FOREACH list = pending ~%]
+                                <tr>
+                                    <td>
+                                        <a class="sympa-table-title" href="[% 'set_pending_list_request' | url_rel([list.key]) %]">[% list.key %]</a>
+                                    </td>
+                                    <td>[% list.value.subject %]</td>
+                                    <td>[% list.value.by %]</td>
+                                    <td>[% list.value.date_epoch | optdesc('unixtime') %]</td>
+                                </tr>
+                            [% END ~%]
+                        </tbody>
+                    </table>
+                </div>
+            [%~ ELSE ~%]
+                <div class="sympa-list-grid">
+                    [% FOREACH list = pending ~%]
+                        <article class="sympa-list-card">
+                            <div class="sympa-list-card-head">
+                                <h3><a href="[% 'set_pending_list_request' | url_rel([list.key]) %]">[% list.key %]</a></h3>
+                            </div>
+                            <p class="sympa-list-card-subject">[% list.value.subject %]</p>
+                            <p class="sympa-list-card-meta">
+                                <span><i class="fa fa-user" aria-hidden="true"></i> [% list.value.by %]</span>
+                                <span><i class="fa fa-calendar" aria-hidden="true"></i> [% list.value.date_epoch | optdesc('unixtime') %]</span>
+                            </p>
+                            <div class="sympa-list-card-actions">
+                                <a class="button small secondary" href="[% 'set_pending_list_request' | url_rel([list.key]) %]">[%|loc%](Review)[%END%]</a>
+                            </div>
+                        </article>
+                    [% END ~%]
+                </div>
+            [%~ END ~%]
+        [%~ ELSE ~%]
+            <div class="sympa-empty-card">
+                <i class="fa fa-clock" aria-hidden="true"></i>
+                <p>[%|loc%]No pending lists[%END%]</p>
+            </div>
+        [%~ END ~%]
     </fieldset>
 </form>
 

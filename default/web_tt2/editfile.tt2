@@ -1,5 +1,14 @@
 <!-- editfile.tt2 -->
 <div class="block">
+    <div class="sympa-config-nav">
+        <a class="sympa-inline-link" href="[% 'edit_list_request' | url_rel([list]) %]">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i> [%|loc%]Edit List Configuration[%END%]
+        </a>
+        <a class="sympa-inline-link" href="[% 'admin' | url_rel([list]) %]">
+            [%|loc%]Admin[%END%] &rarr;
+        </a>
+    </div>
+    [% PROCESS config_sections_nav.tt2 %]
     <h2>[%|loc%]Edit list templates[%END%]
         <a class="openInNewWindow"
            href="[% 'nomenu/help' | url_rel(['admin-editfile.html']) %]" target="wws_help">

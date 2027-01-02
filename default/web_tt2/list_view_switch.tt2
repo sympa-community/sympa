@@ -1,0 +1,16 @@
+<!-- list_view_switch.tt2 -->
+[% IF list_view_space && list_view_mode && view_base_url ~%]
+<div class="sympa-view-switch" role="group" aria-label="[%|loc%]Display mode[%END%]">
+    <a class="sympa-view-btn[% IF list_view_mode == 'cards' %] is-active[% END %]"
+       href="[% view_base_url %]?view=cards"
+       [%~ IF list_view_mode == 'cards' %] aria-current="true"[% END %]>
+        <i class="fa fa-table-cells-large" aria-hidden="true"></i> [%|loc%]Cards[%END%]
+    </a>
+    <a class="sympa-view-btn[% IF list_view_mode == 'table' %] is-active[% END %]"
+       href="[% view_base_url %]?view=table"
+       [%~ IF list_view_mode == 'table' %] aria-current="true"[% END %]>
+        <i class="fa fa-table-list" aria-hidden="true"></i> [%|loc%]Table[%END%]
+    </a>
+</div>
+[%~ END %]
+<!-- end list_view_switch.tt2 -->

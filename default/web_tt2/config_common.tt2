@@ -3,32 +3,41 @@
 
 [%~ BLOCK EditListHeading # (ppaths,pitem,helem) ~%]
     [% IF helem.match('^h[1-7]$') ~%]
-        <[%helem%]>
+        <[%helem%] class="sympa-setting-heading">
     [%~ ELSE ~%]
-        <label for="param.[% ppaths.join('.') %]">
+        <label for="param.[% ppaths.join('.') %]" class="sympa-setting-heading">
     [%~ END %]
+    <span class="sympa-setting-title">
+        [% IF pitem.title ~%]
+            [% pitem.title %]
+            [%~ IF is_listmaster %] ([% pitem.name %])[% END %]
+        [%~ ELSE ~%]
+            [% pitem.name %]
+        [%~ END %]
+        [%~ IF is_listmaster && pitem.default_value ~%]
+            &nbsp;<span class="sympa-setting-default-tag">[%|loc%](default)[%END%]</span>
+        [%~ END ~%]
+    </span>
 
-    [% IF pitem.title ~%]
-        [% pitem.title %]
-        [%~ IF is_listmaster %] ([% pitem.name %])[% END %]
-    [%~ ELSE ~%]
-        [% pitem.name %]
-    [%~ END %]
-    [%~IF is_listmaster && pitem.default_value~%] [%|loc%](default)[%END%][%~END%]
+    [% IF (pitem.scenario && is_listmaster) || pitem.comment ~%]
+        <span class="sympa-setting-actions">
+        [% IF pitem.scenario && is_listmaster ~%]
+            <a class="input sympa-setting-source"
+               href="[% 'dump_scenario' | url_rel([list,pitem.scenario]) %]"
+               title="[%|loc%]scenario source[%END%]">
+                <i class="fa fa-code" aria-hidden="true"></i>
+                [%|loc%]scenario source[%END~%]
+            </a>
+        [%~ END %]
 
-    [% IF pitem.scenario && is_listmaster ~%]
-        &nbsp;<a class="input"
-           href="[% 'dump_scenario' | url_rel([list,pitem.scenario]) %]"
-           title="[%|loc%]scenario source[%END%]">
-            [%|loc%]scenario source[%END~%]
-        </a>
-    [%~ END %]
-
-    [%~ IF pitem.comment ~%]
-        <a href="#" class="accordionButton"
-           data-selector="#help\.[% ppaths.join('\\.') %]">
-            <i class="fa fa-question-circle" title="[%|loc%]Help[%END%]"></i>
-        </a>
+        [%~ IF pitem.comment ~%]
+            <a href="#" class="accordionButton sympa-setting-help"
+               data-selector="#help\.[% ppaths.join('\\.') %]"
+               aria-label="[%|loc%]Help[%END%]">
+                <i class="fa fa-question-circle" aria-hidden="true"></i>
+            </a>
+        [%~ END %]
+        </span>
     [%~ END %]
 
     [% IF helem.match('^h[1-7]$') ~%]

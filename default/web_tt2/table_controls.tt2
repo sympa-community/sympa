@@ -1,0 +1,75 @@
+<!-- table_controls.tt2 — tableau réutilisable : taille de page + pagination -->
+[% SET controls_position = controls_position || 'bottom' ~%]
+[% SET controls_select_id = 'size_' _ controls_position ~%]
+[% IF controls_position == 'top' ~%]
+<div class="sympa-table-toolbar sympa-table-toolbar--top">
+    <div class="sympa-table-toolbar-spacer"></div>
+    [% PROCESS table_controls_page_size ~%]
+</div>
+[%~ ELSE ~%]
+<div class="sympa-table-toolbar sympa-table-toolbar--bottom">
+    <div class="sympa-table-toolbar-spacer"></div>
+    <nav class="sympa-pagination" aria-label="[%|loc%]Pagination[%END%]">
+        [%~ IF prev_page ~%]
+            [%~ IF controls_with_order ~%]
+                <a href="[% controls_action | url_rel([list, prev_page, size, sortby, order]) %]" aria-label="[%|loc%]Previous page[%END%]">
+            [%~ ELSE ~%]
+                <a href="[% controls_action | url_rel([list, prev_page, size, sortby]) %]" aria-label="[%|loc%]Previous page[%END%]">
+            [%~ END ~%]
+                <i class="fa fa-caret-left fa-lg" aria-hidden="true"></i>
+            </a>
+        [%~ END ~%]
+        [%~ IF page ~%]
+            <span class="sympa-pagination-status">[%|loc(page,total_page)%]page %1 / %2[%END%]</span>
+        [%~ END ~%]
+        [%~ IF next_page ~%]
+            [%~ IF controls_with_order ~%]
+                <a href="[% controls_action | url_rel([list, next_page, size, sortby, order]) %]" aria-label="[%|loc%]Next page[%END%]">
+            [%~ ELSE ~%]
+                <a href="[% controls_action | url_rel([list, next_page, size, sortby]) %]" aria-label="[%|loc%]Next page[%END%]">
+            [%~ END ~%]
+                <i class="fa fa-caret-right fa-lg" aria-hidden="true"></i>
+            </a>
+        [%~ END ~%]
+    </nav>
+    [% PROCESS table_controls_page_size ~%]
+</div>
+[%~ END ~%]
+
+[%~ BLOCK table_controls_page_size ~%]
+<form class="sympa-page-size" action="[% path_cgi %]" method="post">
+    <fieldset>
+        <label for="[% controls_select_id %]">[%|loc%]Page size[%END%]</label>
+        <input type="hidden" name="sortby" value="[% sortby %]" />
+        [%~ IF controls_with_order ~%]
+            <input type="hidden" name="order" value="[% order %]" />
+        [%~ END %]
+        <input type="hidden" name="action" value="[% controls_action %]" />
+        <input type="hidden" name="list" value="[% list %]" />
+        [% SET mysize = (size || 0) ~%]
+        <select id="[% controls_select_id %]" name="size" class="submitOnChange">
+            [% FOREACH s = [25, 50, 100, 500] ~%]
+                [% IF 0 < mysize && mysize < s ~%]
+                    <option value="[% size %]" selected>[% size %]</option>
+                    <option value="[% s %]">[% s %]</option>
+                    [%~ mysize = 0 ~%]
+                [%~ ELSIF mysize == s ~%]
+                    <option value="[% size %]" selected>[% size %]</option>
+                    [%~ mysize = 0 ~%]
+                [%~ ELSIF s < mysize && loop.last() ~%]
+                    <option value="[% s %]">[% s %]</option>
+                    <option value="[% size %]" selected>[% size %]</option>
+                [%~ ELSE ~%]
+                    <option value="[% s %]">[% s %]</option>
+                [%~ END %]
+            [%~ END %]
+        </select>
+        <noscript>
+            <input type="submit" class="MainMenuLinks"
+                   name="action_[% controls_action %]"
+                   value="[%|loc%]Change[%END%]" />
+        </noscript>
+    </fieldset>
+</form>
+[%~ END ~%]
+<!-- end table_controls.tt2 -->

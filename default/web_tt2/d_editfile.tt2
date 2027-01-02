@@ -1,127 +1,174 @@
 <!-- d_editfile.tt2 -->
-<h2>[%|loc%]Shared documents[%END%]
-    <a class="openInNewWindow" target="wws_help"
-       href="[% 'nomenu/help' | url_rel(['shared.html']) %]">
-        <i class="fa fa-info-circle" title="[%|loc%]Help[%END%]" aria-hidden="true"></i>
-    </a>
-</h2>
-
-<menu class="shared">
+<nav class="sympa-doc-breadcrumb" aria-label="[%|loc%]Breadcrumb[%END%]">
     [% FOREACH a = shared_doc.ancestors ~%]
         [% IF a.type == 'root' ~%]
-            <li>
-                <a class="actionMenuLinks sharedMenu tip-left"
-                   data-tooltip aria-haspopup="true"
-                   href="[% 'd_read' | url_rel([list,'']) %]"
-                   title="[%|loc%]Root folder[%END%]">
-                    <i class="fa fa-home fa-lg"></i>
-                </a>
-            </li>
+            <a href="[% 'd_read' | url_rel([list,'']) %]"
+               title="[%|loc%]Root folder[%END%]"
+               aria-label="[%|loc%]Root folder[%END%]">
+                <i class="fa fa-house" aria-hidden="true"></i>
+            </a>
         [%~ ELSE ~%]
-          <li>
-                <a class="actionMenuLinks sharedMenu"
-                   href="[% 'd_read' | url_rel([list,a.paths_d]) %]">
-                    <i class="fa fa-folder-open"></i> [%~ a.name ~%]
-                </a>
-          </li>
+            <span class="sympa-doc-breadcrumb-sep" aria-hidden="true">/</span>
+            <a href="[% 'd_read' | url_rel([list,a.paths_d]) %]">
+                <i class="fa fa-folder-open" aria-hidden="true"></i>
+                [% a.name %]
+            </a>
         [%~ END %]
     [%~ END %]
+    <span class="sympa-doc-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="sympa-doc-breadcrumb-current" aria-current="page">
+        [% IF shared_doc.type == 'directory' ~%]
+            <i class="fa fa-folder" aria-hidden="true"></i>
+        [%~ ELSE ~%]
+            <i class="fa fa-file" aria-hidden="true"></i>
+        [%~ END %]
+        [% shared_doc.name %]
+    </span>
+</nav>
 
-    <li>
-        <span class="actionMenuLinksInactive sharedMenu">
-            <i class="fa fa-file"></i> [%~ shared_doc.name ~%]
-        </span>
-    </li>
-</menu>
+<div class="sympa-doc-edit-head">
+    <h2 id="doc-edit-title">
+        <i class="fa fa-pen-to-square" aria-hidden="true"></i>
+        [% IF shared_doc.type == 'url' ~%]
+            [%|loc(shared_doc.name)%]Edition of the bookmark %1[%END%]
+        [%~ ELSE ~%]
+            [%|loc(shared_doc.name)%]Edition of the file %1[%END%]
+        [%~ END %]
+    </h2>
+    <a class="openInNewWindow button secondary small" target="wws_help"
+       href="[% 'nomenu/help' | url_rel(['shared.html']) %]"
+       aria-label="[%|loc%]Help[%END%]">
+        <i class="fa fa-circle-question" aria-hidden="true"></i>
+        [%|loc%]Help[%END%]
+    </a>
+</div>
 
-<h3>
-    <i class="fas fa-pencil-alt fa-lg"></i>
-    [% IF shared_doc.type == 'url' ~%]
-        [%|loc(shared_doc.name)%]Edition of the bookmark %1[%END%]
-    [%~ ELSE ~%]
-        [%|loc(shared_doc.name)%]Edition of the file %1[%END%]
-    [%~ END %]
-</h3>
-
-<p>
-    [%|loc(shared_doc.owner)%]Owner: %1[%END%] <br />
-    [%|loc(shared_doc.date)%]Last update: %1[%END%] <br />
-    [%|loc(shared_doc.title)%]Description: %1[%END%] <br />
+<p class="sympa-doc-meta">
+    <span>
+        <i class="fa fa-user" aria-hidden="true"></i>
+        [%|loc(shared_doc.owner)%]Owner: %1[%END%]
+    </span>
+    <span>
+        <i class="fa fa-clock" aria-hidden="true"></i>
+        [%|loc(shared_doc.date)%]Last update: %1[%END%]
+    </span>
+    <span>
+        <i class="fa fa-tag" aria-hidden="true"></i>
+        [%|loc(shared_doc.title)%]Description: %1[%END%]
+    </span>
 </p>
 
 [% IF shared_doc.may_edit || shared_doc.may_control ~%]
-    <menu class="shared">
-        <span class="search_form">
-            <span class="actionMenuLinksInactive">
-                <i class="fas fa-pencil-alt"></i>
-                [%|loc%]edit[%END%]
-            </span>
-
-            [% IF shared_doc.may_edit %]
-                <a class="actionMenuLinks"
-                   href="[% 'd_delete' | url_rel([list,shared_doc.paths_d],{previous_action=>action}) %]">
-                    <i class="fas fa-trash-alt"></i>
-                    [%|loc%]delete[%END%]
-                </a>
-            [% END %]
-            [% IF shared_doc.may_control %]
-                <a class="actionMenuLinks"
-                   href="[% 'd_control' | url_rel([list,shared_doc.paths_d]) %]">
-                    <i class="fa fa-lock"></i>
-                    [%|loc%]access[%END%]
-                </a>
-            [% END %]
-            [% IF shared_doc.may_edit %]
-                <a class="actionMenuLinks"
-                   href="[% 'd_properties' | url_rel([list,shared_doc.paths_d]) %]">
-                    <i class="fa fa-cog"></i>
-                    [%|loc%]properties[%END%]
-                </a>
-            [% END %]
+    <div class="sympa-doc-actions">
+        <span class="sympa-doc-action-current">
+            <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+            [%|loc%]edit[%END%]
         </span>
-    </menu>
+        [% IF shared_doc.may_edit %]
+            <a class="button secondary small"
+               href="[% 'd_delete' | url_rel([list,shared_doc.paths_d],{previous_action=>action}) %]">
+                <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                [%|loc%]delete[%END%]
+            </a>
+        [% END %]
+        [% IF shared_doc.may_control %]
+            <a class="button secondary small"
+               href="[% 'd_control' | url_rel([list,shared_doc.paths_d]) %]">
+                <i class="fa fa-lock" aria-hidden="true"></i>
+                [%|loc%]access[%END%]
+            </a>
+        [% END %]
+        [% IF shared_doc.may_edit %]
+            <a class="button secondary small"
+               href="[% 'd_properties' | url_rel([list,shared_doc.paths_d]) %]">
+                <i class="fa fa-cog" aria-hidden="true"></i>
+                [%|loc%]properties[%END%]
+            </a>
+        [% END %]
+    </div>
 [%~ END %]
 
-[% UNLESS shared_doc.type == 'directory' %]
+[% IF shared_doc.type != 'url' && textfile ~%]
+    <div class="sympa-doc-edit-layout">
+        <section class="sympa-doc-edit-card sympa-doc-edit-content" aria-labelledby="doc-edit-content-title">
+            <form class="sympa-doc-edit-form" action="[% path_cgi %]" method="post">
+                <fieldset>
+                    <div class="sympa-field">
+                        <label for="content" id="doc-edit-content-title">[%|loc(shared_doc.name)%]Edit the file %1[%END%]</label>
+                        <textarea id="content" name="content" cols="90" rows="25">[%~ shared_doc.content ~%]</textarea>
+                    </div>
+                    <input type="hidden" name="list"   value="[% list %]" />
+                    <input type="hidden" name="path"   value="[% shared_doc.paths.join("/") %]" />
+                    <input type="hidden" name="serial" value="[% shared_doc.date_epoch %]" />
+                    <input type="hidden" name="type"   value="file" />
+                    <div class="sympa-form-actions">
+                        <input class="MainMenuLinks button" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_update" />
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        [% IF shared_doc.type != 'directory' ~%]
+            <aside class="sympa-doc-edit-side">
+                <section class="sympa-doc-edit-card sympa-doc-edit-replace" aria-labelledby="doc-edit-replace-title">
+                    <form class="sympa-doc-edit-form" method="post" action="[% path_cgi %]" enctype="multipart/form-data">
+                        <fieldset>
+                            <div class="sympa-field">
+                                <label for="uploaded_file" id="doc-edit-replace-title">[%|loc(shared_doc.name)%]Replace the file %1 with your file[%END%]</label>
+                                <input id="uploaded_file" type="file" name="uploaded_file" />
+                            </div>
+                            <input type="hidden" name="type"            value="upload" />
+                            <input type="hidden" name="previous_action" value="d_editfile" />
+                            <input type="hidden" name="list"   value="[% list %]" />
+                            <input type="hidden" name="path"   value="[% shared_doc.paths.join("/") %]" />
+                            <input type="hidden" name="serial" value="[% shared_doc.date_epoch %]" />
+                            <div class="sympa-form-actions">
+                                <input class="MainMenuLinks button" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_update" />
+                            </div>
+                        </fieldset>
+                    </form>
+                </section>
+            </aside>
+        [%~ END %]
+    </div>
+[%~ ELSE ~%]
     [% IF shared_doc.type == 'url' ~%]
-        <form method="post" action="[% path_cgi %]">
-            <fieldset>
-                <label for="url">[%|loc%]Bookmark URL[%END%]</label>
-                <input id="url" name="url" value="[% shared_doc.url %]" />
-                <input class="MainMenuLinks" type="submit" value="[%|loc%]Update[%END%]" name="action_d_update" />
-                <input type="hidden" name="type" value="url" />
-    [%~ ELSE ~%]
-        <form method="post" action="[% path_cgi %]" enctype="multipart/form-data">
-            <fieldset>
-                <label for="uploaded_file">[%|loc(shared_doc.name)%]Replace the file %1 with your file[%END%] </label>
-                <input id="uploaded_file" type="file" name="uploaded_file" />
-                <input class="MainMenuLinks" type="submit"  value="[%|loc%]Publish[%END%]" name="action_d_update" />
-                <input type="hidden" name="type"            value="upload" />
-                <input type="hidden" name="previous_action" value="d_editfile" />
+        <section class="sympa-doc-edit-card sympa-doc-edit-single" aria-labelledby="doc-edit-url-title">
+            <form class="sympa-doc-edit-form" method="post" action="[% path_cgi %]">
+                <fieldset>
+                    <div class="sympa-field">
+                        <label for="url" id="doc-edit-url-title">[%|loc%]Bookmark URL[%END%]</label>
+                        <input id="url" name="url" value="[% shared_doc.url %]" />
+                    </div>
+                    <input type="hidden" name="type" value="url" />
+                    <input type="hidden" name="list"   value="[% list %]" />
+                    <input type="hidden" name="path"   value="[% shared_doc.paths.join("/") %]" />
+                    <input type="hidden" name="serial" value="[% shared_doc.date_epoch %]" />
+                    <div class="sympa-form-actions">
+                        <input class="MainMenuLinks button" type="submit" value="[%|loc%]Update[%END%]" name="action_d_update" />
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+    [% ELSIF shared_doc.type != 'directory' ~%]
+        <section class="sympa-doc-edit-card sympa-doc-edit-single" aria-labelledby="doc-edit-replace-title">
+            <form class="sympa-doc-edit-form" method="post" action="[% path_cgi %]" enctype="multipart/form-data">
+                <fieldset>
+                    <div class="sympa-field">
+                        <label for="uploaded_file" id="doc-edit-replace-title">[%|loc(shared_doc.name)%]Replace the file %1 with your file[%END%]</label>
+                        <input id="uploaded_file" type="file" name="uploaded_file" />
+                    </div>
+                    <input type="hidden" name="type"            value="upload" />
+                    <input type="hidden" name="previous_action" value="d_editfile" />
+                    <input type="hidden" name="list"   value="[% list %]" />
+                    <input type="hidden" name="path"   value="[% shared_doc.paths.join("/") %]" />
+                    <input type="hidden" name="serial" value="[% shared_doc.date_epoch %]" />
+                    <div class="sympa-form-actions">
+                        <input class="MainMenuLinks button" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_update" />
+                    </div>
+                </fieldset>
+            </form>
+        </section>
     [%~ END %]
-                <input type="hidden" name="list"   value="[% list %]" />
-                <input type="hidden" name="path"   value="[% shared_doc.paths.join("/") %]" />
-                <input type="hidden" name="serial" value="[% shared_doc.date_epoch %]" />
-            </fieldset>
-        </form>
-[% END %]
-
-[% UNLESS shared_doc.type == 'url' %]
-    [% IF textfile %]
-        <form action="[% path_cgi %]" method="POST">
-            <fieldset>
-                <label for="content">[%|loc(shared_doc.name)%]Edit the file %1[%END%]</label>
-                <textarea id="content" name="content" cols="90" rows="25">
-                    [%~ shared_doc.content ~%]
-                </textarea>
-                <input type="hidden" name="list"   value="[% list %]" />
-                <input type="hidden" name="path"   value="[% shared_doc.paths.join("/") %]" />
-                <input type="hidden" name="serial" value="[% shared_doc.date_epoch %]" />
-                <input type="hidden" name="type"   value="file" />
-                <input class="MainMenuLinks" type="submit" value="[%|loc%]Publish[%END%]" name="action_d_update" />
-            </fieldset>
-        </form>
-    [% END %]
-[% END %]
-
+[%~ END %]
 <!-- end d_editfile.tt2 -->
