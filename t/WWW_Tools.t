@@ -89,5 +89,38 @@ is_deeply [Sympa::WWW::Tools::get_robot('wwsympa_url')],
     ['mail.example.org', '', '/help'],
     'URL prefix on the top: no PATH_INFO';
 
+# get_cookie_domain()
+
+%Conf::Conf = (
+    %Conf::Conf,
+    cookie_domain => 'mail.example.org',
+);
+
+$ENV{HTTP_HOST} = 'web.example.org:8080';
+is Sympa::WWW::Tools::get_cookie_domain('mail.example.org'),
+    'web.example.org', 'HTTP_HOST not matching cookie_domain';
+
+$ENV{HTTP_HOST} = 'mail.example.org';
+is Sympa::WWW::Tools::get_cookie_domain('mail.example.org'),
+    'mail.example.org', 'HTTP_HOST matching cookie_domain';
+
+$ENV{HTTP_HOST} = 'list.mail.example.org';
+is Sympa::WWW::Tools::get_cookie_domain('mail.example.org'),
+    'mail.example.org', 'HTTP_HOST is subdomain of cookie_domain';
+
+# IP literals are not valid cookie domains (RFC 6265); CGI.pm 4.66 or
+# later dies on them.  See GH issue for wwsympa crash.
+$ENV{HTTP_HOST} = '[2001:db8::1]:8080';
+is Sympa::WWW::Tools::get_cookie_domain('mail.example.org'),
+    'mail.example.org', 'HTTP_HOST is IPv6 literal with port';
+
+$ENV{HTTP_HOST} = '[2001:db8::1]';
+is Sympa::WWW::Tools::get_cookie_domain('mail.example.org'),
+    'mail.example.org', 'HTTP_HOST is bracketed IPv6 literal';
+
+$ENV{HTTP_HOST} = '192.0.2.10';
+is Sympa::WWW::Tools::get_cookie_domain('mail.example.org'),
+    'mail.example.org', 'HTTP_HOST is IPv4 literal';
+
 done_testing();
 rmtree 't/tmp';
