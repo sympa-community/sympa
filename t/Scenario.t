@@ -61,6 +61,29 @@ is( ($scenario->authz('smtp', {sender => 'me@lists.example.com'}) || {})
     'good regexp'
 );
 
+# GH issue #2092: Regexp ending with escaped slash was truncated
+open $fh, '>', $Conf::Conf{'etc'} . '/scenari/send.trailing_slash';
+print $fh <<'EOF';
+match([sender],/b\//) smtp,dkim,md5,smime -> do_it
+true() smtp,dkim,md5,smime -> reject
+EOF
+close $fh;
+$scenario = Sympa::Scenario->new($list, 'send', name => 'trailing_slash');
+is( ($scenario->authz('smtp', {sender => 'a/b/'}) || {})->{action},
+    'do_it', 'regexp ending with escaped slash matches');
+is( ($scenario->authz('smtp', {sender => 'a/b'}) || {})->{action},
+    'reject', 'regexp ending with escaped slash does not match');
+# ... and escaped slash in the middle of regexp
+open $fh, '>', $Conf::Conf{'etc'} . '/scenari/send.middle_slash';
+print $fh <<'EOF';
+match([sender],/a\/b/) smtp,dkim,md5,smime -> do_it
+true() smtp,dkim,md5,smime -> reject
+EOF
+close $fh;
+$scenario = Sympa::Scenario->new($list, 'send', name => 'middle_slash');
+is( ($scenario->authz('smtp', {sender => 'a/b'}) || {})->{action},
+    'do_it', 'regexp with escaped slash matches');
+
 rmtree 't/tmp' or die $ERRNO;
 done_testing();
 
