@@ -53,7 +53,8 @@ check_SCRIPTS = \
 	t/compile_modules.t \
 	t/compile_scenarios.t \
 	t/parse_templates.t \
-	t/pod-syntax.t
+	t/pod-syntax.t \
+	t/wwsympa_status.t
 check_DATA = \
 	src/lib/Sympa/Test/MockLDAP.pm \
 	t/data/list_data/test/config \
